@@ -23,7 +23,7 @@ Ten **Claude Code slash commands** plus a folder convention. Together they give 
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
 | `/sprint [product\|all]` | Plans a week of work with daily themes and effort estimates. |
 | `/feature [product] <name>` | Full feature lifecycle: spec, plan, implement, update brain. |
-| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, repairs what it can. |
+| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, repairs what is mechanical and asks before changing content. |
 | `/migrate <path>` | Imports a vault made with the original single-product layout. |
 
 Commands that act on one product pick it from the argument, from the conversation so far, from the working directory when it is a product's code location, or automatically when only one exists. Otherwise they list the products and ask.
