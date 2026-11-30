@@ -8,21 +8,34 @@ Every brain path in this command (`BRAIN-INDEX.md`, `products/...`, `templates/.
 
 In a brain kept in git, commit the brain files this command wrote when it finishes, and only those: stage them by explicit path, never with `git add -A` or `.`. The subject is `<slug>: /<command>, <what changed>`, or `brain: /<command>, <what changed>` when the change isn't one product's. Don't push: the session's `/wrap-up` pushes once, at its end. A code repository follows its own rules.
 
+## What It Changes Without Asking
+
+A fix is mechanical when the brain's own files decide it, with no judgement about what a text means. Make those without asking:
+
+- What the link checker reports, where one fix is plainly right: a broken path or a stale anchor with one clear match, a missing parent line, an orphan's entry in its folder's `README.md`, a wikilink whose file exists.
+- An entry missing from a folder's `README.md`, and a row of `products/README.md` or a line of `BRAIN-INDEX.md` for a product folder that exists or no longer does.
+- The status lines, copied from the plan and the latest handoff: a product's row in `products/README.md`, its line in `BRAIN-INDEX.md`, the phase and date in its *Current Status*, and a step's `**Status:**` when its tasks and the handoffs agree.
+- A phase whose steps are all `completed`, moved whole to `Execution-Plan-Archive.md` and left as its one-line entry.
+
+Everything else is content, and changes only after the user agrees: list each with its file and line and a proposed fix, and ask. That covers any other wording (a count, a fact, a tense, a description), a checkbox, a feature spec's status, a link that isn't broken, a session paragraph to move to the archive, and a file to create or remove.
+
+Records never change: handoffs, ADRs, sprint files, and the phases already in `Execution-Plan-Archive.md`. A record that is wrong is reported, and the user decides, for example with a new ADR that supersedes the old one.
+
 ## Step 1: Run the Link Checker
 
 Run the link checker (see *Brain Root*). It is deterministic and reports seven kinds of issue:
 
 | Code | Meaning | Fix |
 |------|---------|-----|
-| `BROKEN` | A relative link points at a file that doesn't exist | Correct the path if it's a typo (suggest the closest match), create a stub if the topic is valid, remove the link if obsolete. Ask if ambiguous. |
-| `ANCHOR` | A link's `#anchor` matches no heading in its target file | Point it at the heading's current anchor, which may have moved to another file such as the archive. Ask if no heading fits. |
+| `BROKEN` | A relative link points at a file that doesn't exist | Correct the path when one file plainly matches, such as a typo or a file that moved. Otherwise propose the closest match, a stub or the link's removal, and ask. |
+| `ANCHOR` | A link's `#anchor` matches no heading in its target file | Point it at the heading's current anchor when one heading plainly matches, which may have moved to another file such as the archive. Otherwise ask. |
 | `WIKILINK` | A leftover `[[wikilink]]` | Convert to a relative markdown link to the matching file. If no file matches, ask. |
 | `NO-PARENT` | File lacks a `> Part of [...](...)` first line | Add it, pointing at the folder's `README.md` (or the product README for `Execution-Plan.md`). |
 | `ORPHAN` | No other file links to this one | Add it to its folder's `README.md`. |
-| `CROSS-PRODUCT` | A file in one product links into another product | Move the shared material to `company/` and link there from both, or drop the link. |
+| `CROSS-PRODUCT` | A file in one product links into another product | Propose moving the shared material to `company/` and linking there from both, or dropping the link, and ask. |
 | `MERGE` | The installer's merge of `CLAUDE.md` or a template is left beside it as `<file>.merge`, with conflicts marked | Show each conflict and propose a resolution that keeps the brain's own text and takes the template's new rule. Once the user agrees, write the result over the file and delete the `.merge`. A `.merge` with no conflicts left only needs that last step: ask before it. |
 
-Fix everything mechanical without asking, then re-run until it reports clean.
+Fix what is mechanical without asking (*What It Changes Without Asking*), then re-run until only what waits on the user is left.
 
 Then run `<brain root>/scripts/check-claude-md.sh <brain root>`. It reads the files Claude Code loads as project memory, `CLAUDE.md`, `CLAUDE.local.md` and `.claude/CLAUDE.md`, in the brain and at each product's code location, and reports four kinds of issue:
 
@@ -45,20 +58,21 @@ A file in a code repo changes only after the user agrees, so list those fixes an
 ### Per product
 - Each folder `README.md` links every file in its folder.
 - *Current Status* in the product README matches the execution plan (phase) and the latest handoff (last updated).
-- No links from this product's folder into another product's folder. Move shared material to `company/`.
+- No links from this product's folder into another product's folder. Propose moving shared material to `company/`.
+- A `Plan-*.md` in `engineering/` whose parent line points at `../Execution-Plan.md`, as `/plan` wrote it before 2.8.0: point it at `README.md`, the folder's index that lists it.
 
-**Fix:** update indexes and status lines directly.
+**Fix:** update indexes, parent lines and status lines directly.
 
 ## Step 3: Content Checks (per product)
 
 ### Execution plan drift
 Compare `Execution-Plan.md` against the last three handoffs:
 - A phase with every step `completed` still in the live plan? Move it whole to `Execution-Plan-Archive.md` and leave its one-line entry (`CLAUDE.md`, *Execution Plan Format*). A product without the archive gets one as `/add-product` Phase 2 creates it, listed under *Quick Links*.
-- Session paragraphs in the plan, or a *Current Status* that retells sessions? Move them to the archive's *Session log* or *Status history*; the handoffs are the record.
+- Session paragraphs in the plan, or a *Current Status* that retells sessions? Propose moving them to the archive's *Session log* or *Status history*, and move them once the user agrees; the handoffs are the record.
 - Completed steps still marked `not_started` or `in_progress`?
 - Steps marked `in_progress` with no recent handoff mentioning them?
 - Task checkboxes inconsistent with step statuses?
-**Fix:** update statuses; flag discrepancies you cannot resolve.
+**Fix:** set a step's status when its tasks and the handoffs agree. List every other discrepancy with a proposed fix, and ask.
 
 ### Stale content markers
 Search for `TODO`, `FIXME`, `HACK`, `XXX`, `[placeholder]`, `[TBD]`, `[fill in]`, and headers with nothing beneath them.
@@ -101,8 +115,10 @@ Brain health: [Healthy / Needs Attention / Needs Repair]
 
 ## Behavior
 
-- **Auto-fix mechanical issues** without asking: missing parent lines, incomplete indexes, stale status rows.
-- **Ask before changing content**: removing files, resolving ambiguous links, rewriting sections.
+- **Auto-fix mechanical issues** without asking, as *What It Changes Without Asking* lists them, and nothing more.
+- **Ask before changing content**: every other edit, a file created or removed, a link that isn't broken. Group the questions by product, each with its file, line and proposed fix.
+- **Never change a record:** handoffs, ADRs, sprint files, the archive's finished phases.
+- **Subagents read and report.** If the audit is split among subagents, this session makes every edit, by the same rules.
 - **Never delete files** without explicit confirmation.
 - **Report only issues**, not every file that is fine.
 - If everything is clean: "Brain is healthy. No issues found."

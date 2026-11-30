@@ -23,7 +23,7 @@ Resolve the product per the Product Resolution rule in `CLAUDE.md`. If the step 
 2. **Generate the plan** with this structure:
 
 ````markdown
-> Part of [Execution Plan](../Execution-Plan.md)
+> Part of [Engineering](README.md)
 
 # Implementation Plan: [Step Name]
 

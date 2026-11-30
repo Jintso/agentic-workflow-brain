@@ -8,6 +8,17 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 2.8.0 — 2026-11-28
+
+### Changed
+
+- `/sync` fixes by itself only what the brain's own files decide: what the link checker reports where one fix is plainly right, a missing index entry, the status lines copied from the plan and the latest handoff, and a finished phase moved whole to the archive. Everything else is content, and it lists each change with its file, line and proposed fix, and asks first: a count or a fact in prose, a checkbox, a link that isn't broken, a session paragraph to move, a file to create or remove. Records never change: handoffs, ADRs, sprint files and the phases already in the archive. Subagents it starts only read and report. Before, it took "fix everything mechanical" broadly: on a brain of seven products in daily use it made 51 fixes in one commit without asking, among them a count rewritten in an architecture document, and working links repointed inside ADRs
+- `/plan` gives a plan the parent line `> Part of [Engineering](README.md)`, as every other file points at its folder's `README.md`. Before, it pointed at `../Execution-Plan.md`, against the brain's rule for parent lines. `/sync` repoints a plan written before this release
+
+### Upgrade
+
+- Nothing to merge by hand: this release changes no template. The next `/sync` repoints the parent lines of your `Plan-*.md` files
+
 ## 2.7.0 — 2026-11-06
 
 ### Added
