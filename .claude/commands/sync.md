@@ -8,13 +8,22 @@ Every brain path in this command (`BRAIN-INDEX.md`, `products/...`, `templates/.
 
 In a brain kept in git, commit the brain files this command wrote when it finishes, and only those: stage them by explicit path, never with `git add -A` or `.`. The subject is `<slug>: /<command>, <what changed>`, or `brain: /<command>, <what changed>` when the change isn't one product's. Don't push: the session's `/wrap-up` pushes once, at its end. A code repository follows its own rules.
 
+## When and Where to Run It
+
+One run covers the whole brain: every product folder, and each product's code repo through the *Code* column of `products/README.md`. Run it once, from the brain, rather than in each product's session, and best after the day's product sessions have ended with `/wrap-up`. A session still at work has files it hasn't committed and status lines its own `/wrap-up` will replace, and a second `/sync` running beside this one edits the same files.
+
+- **Started in a product's code repo?** Say in one line that `/sync` checks every product, not only this one, and that it is best run from the brain once the other sessions have ended. Then go on.
+- **Another session's files.** Before the first fix, run `git -C <brain root> status --short`. A file with uncommitted changes this session didn't make belongs to another session, still open or ended without `/wrap-up`: don't edit it and don't stage it. Report what it would have fixed there.
+- **A product still at work.** A commit to a product's folder after the commit of its latest handoff, and not this session's, comes from a command of a session that hasn't wrapped up yet, or never did. Its status lines aren't mechanical then: list them with the proposed fix and ask, rather than replacing them.
+- **Before committing,** run `git -C <brain root> status --short` again. If another session committed one of this run's files meanwhile, or a file now holds changes this run didn't make, leave it out of the commit and say so.
+
 ## What It Changes Without Asking
 
 A fix is mechanical when the brain's own files decide it, with no judgement about what a text means. Make those without asking:
 
 - What the link checker reports, where one fix is plainly right: a broken path or a stale anchor with one clear match, a missing parent line, an orphan's entry in its folder's `README.md`, a wikilink whose file exists.
 - An entry missing from a folder's `README.md`, and a row of `products/README.md` or a line of `BRAIN-INDEX.md` for a product folder that exists or no longer does.
-- The status lines, copied from the plan and the latest handoff: a product's row in `products/README.md`, its line in `BRAIN-INDEX.md`, the phase and date in its *Current Status*, and a step's `**Status:**` when its tasks and the handoffs agree.
+- The status lines, copied from the plan and the latest handoff: a product's row in `products/README.md`, its line in `BRAIN-INDEX.md`, the phase and date in its *Current Status*, and a step's `**Status:**` when its tasks and the handoffs agree. Not for a product still at work (*When and Where to Run It*).
 - A phase whose steps are all `completed`, moved whole to `Execution-Plan-Archive.md` and left as its one-line entry.
 
 Everything else is content, and changes only after the user agrees: list each with its file and line and a proposed fix, and ask. That covers any other wording (a count, a fact, a tense, a description), a checkbox, a feature spec's status, a link that isn't broken, a session paragraph to move to the archive, and a file to create or remove.
@@ -115,6 +124,7 @@ Brain health: [Healthy / Needs Attention / Needs Repair]
 
 ## Behavior
 
+- **One run for the whole brain,** from the brain, after the product sessions have ended (*When and Where to Run It*). Leave another session's uncommitted files alone.
 - **Auto-fix mechanical issues** without asking, as *What It Changes Without Asking* lists them, and nothing more.
 - **Ask before changing content**: every other edit, a file created or removed, a link that isn't broken. Group the questions by product, each with its file, line and proposed fix.
 - **Never change a record:** handoffs, ADRs, sprint files, the archive's finished phases.

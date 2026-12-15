@@ -89,5 +89,5 @@ Offer the top recommendations but let the user choose freely: a recommended step
 - **Summarise, don't dump.** The user can open any file themselves.
 - **Reference files by path** (`products/<slug>/engineering/Architecture.md`) so the user can find them.
 - **Stale brain?** If you see TODOs, placeholders or outdated information, mention it briefly and offer to update.
-- **Plan drift?** If completed work isn't reflected in the execution plan, offer `/sync` after the briefing.
+- **Plan drift?** If completed work isn't reflected in the execution plan, offer to bring this product's plan up to date after the briefing. `/sync` checks the whole brain, and runs from the brain once the product sessions have ended.
 - **Stay in one product.** If the user wants to switch, run `/resume <other-slug>` rather than blending contexts.

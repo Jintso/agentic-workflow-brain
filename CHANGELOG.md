@@ -8,6 +8,17 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 2.9.0 — 2026-12-15
+
+### Changed
+
+- `/sync` says when and where to run it: once, from the brain, after the day's product sessions have ended, since one run checks every product. Started in a product's code repo, it says so in one line and goes on. It leaves alone what other sessions hold. It doesn't edit or stage a file with uncommitted changes it didn't make. It asks before replacing the status lines of a product with commits after its latest handoff, since that product's session may still be at work and its `/wrap-up` replaces them. Before committing, it leaves out a file another session committed or changed meanwhile. Before, four product sessions ran `/sync` within 17 seconds of each other. Three made the same eight fixes, one committed them all under its own subject, and each asked the user different questions about the same brain
+- `/resume` offers to bring the product's own plan up to date when it finds drift, instead of offering `/sync` from the product's session
+
+### Upgrade
+
+- Nothing to merge by hand: this release changes no template
+
 ## 2.8.0 — 2026-11-28
 
 ### Changed
