@@ -14,10 +14,18 @@ Versions are `major.minor.patch`:
 
 - `/sync` says when and where to run it: once, from the brain, after the day's product sessions have ended, since one run checks every product. Started in a product's code repo, it says so in one line and goes on. It leaves alone what other sessions hold. It doesn't edit or stage a file with uncommitted changes it didn't make. It asks before replacing the status lines of a product with commits after its latest handoff, since that product's session may still be at work and its `/wrap-up` replaces them. Before committing, it leaves out a file another session committed or changed meanwhile. Before, four product sessions ran `/sync` within 17 seconds of each other. Three made the same eight fixes, one committed them all under its own subject, and each asked the user different questions about the same brain
 - `/resume` offers to bring the product's own plan up to date when it finds drift, instead of offering `/sync` from the product's session
+- `scripts/session-times.sh` starts at the session's first turn. Before, it started at the transcript's first timestamp, which can be days older: a transcript often opens with a file-history snapshot whose nested timestamp is a day old, or with a `/clear` that sat idle until the first prompt. A wait of an hour or more between turns is now given as idle time: its total, how many, and the longest, on an `Idle:` line and in the `Handoff:` line. A session that ran `/wrap-up` before counts from the first turn after it, and a `Since:` line says so. A `/wrap-up` counts whether it was typed, or started by Claude with the Skill tool when asked in plain words
+- `/wrap-up`, run a second time in one session, writes a new handoff for the work since the first one, and leaves the earlier one as it is. Its summary says to run it again if you keep working and change the code or the brain, and that questions alone need no second run. Before, nothing said, and sessions edited a handoff already written or left their files uncommitted
+- `/wrap-up` names each code repo's uncommitted changes and unpushed commits, and asks whether to commit and push them. It does either only on your word, the way the repo's own rules say. Commands still never push code by themselves
+- `/resume`, finding the product's files left uncommitted by a session that ended without `/wrap-up`, asks whether that session is still open. If it isn't, it offers to take the files on, and that session's `/wrap-up` records and commits them
+- The commands that write the brain say to write each path out in `git add`. zsh passes a variable that holds several paths as one argument, and git refuses it
+- `scripts/check-claude-md.sh` checks a code location written `` `path` on `host` `` in the *Code* column only on that machine, by `uname -n`. Before, a repo kept on a build host was reported `NO-REPO` on every other machine, at every `/sync`. `/add-product` writes such a location that way
+- `/add-product` says what it costs when a repo keeps leading: two records, and two end steps to keep apart
 
 ### Upgrade
 
 - Nothing to merge by hand: this release changes no template
+- If a product's code lives on another machine only, write its *Code* cell in `products/README.md` as `` `path` on `host` ``, with the host as `uname -n` gives it there
 
 ## 2.8.0 — 2026-11-28
 
