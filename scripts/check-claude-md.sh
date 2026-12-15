@@ -113,7 +113,7 @@ out=$(
     while IFS= read -r cell; do
       if [[ "$cell" == *'`'* ]]; then
         # shellcheck disable=SC2016  # the backticks are the markdown being matched
-        grep -oE '`[^`]*`( on `[^`]*`)?' <<<"$cell" | sed -E 's/^`([^`]*)`( on `([^`]*)`)?$/\1\t\3/'
+        grep -oE '`[^`]*`( on `[^`]*`)?' <<<"$cell" | awk -F'`' '{ print $2 "\t" $4 }'
       else
         sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<<"$cell"
       fi
