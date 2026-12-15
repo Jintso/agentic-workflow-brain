@@ -32,7 +32,9 @@
 #   MISSING   a path one of the files names that doesn't exist
 #   DANGLING  one of the files is a symlink whose target doesn't exist
 #   NO-FILE   a code location with none of the files
-#   NO-REPO   a code location that isn't a folder on this machine
+#   NO-REPO   a code location that isn't a folder on this machine. A location
+#             kept on one machine is written `path` on `host` in the Code column,
+#             and is checked only on that machine (`uname -n`, before its first dot)
 #
 # Usage:
 #   scripts/check-claude-md.sh                 # from the brain root
@@ -104,15 +106,20 @@ check_dir() {  # $1 the brain or a code location, $2 "brain" or "repo"
 
 out=$(
   check_dir "$brain" brain
+  # One line per location: its path, a tab, and the machine it is kept on, if the
+  # cell says so (`path` on `host`). Another machine's location isn't checked here.
+  here=$(uname -n | tr '[:upper:]' '[:lower:]'); here=${here%%.*}
   grep -E '^\| \[' "$brain/products/README.md" | awk -F'|' '{ print $(NF-1) }' |
     while IFS= read -r cell; do
       if [[ "$cell" == *'`'* ]]; then
         # shellcheck disable=SC2016  # the backticks are the markdown being matched
-        grep -o '`[^`]*`' <<<"$cell" | tr -d '`'
+        grep -oE '`[^`]*`( on `[^`]*`)?' <<<"$cell" | sed -E 's/^`([^`]*)`( on `([^`]*)`)?$/\1\t\3/'
       else
         sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<<"$cell"
       fi
-    done | grep -E '^(~|/)' | sed "s|^~|$HOME|" | while IFS= read -r repo; do
+    done | grep -E '^(~|/)' | sed "s|^~|$HOME|" | while IFS=$'\t' read -r repo host; do
+      host=$(tr '[:upper:]' '[:lower:]' <<<"${host:-}"); host=${host%%.*}
+      [ -n "$host" ] && [ "$host" != "$here" ] && continue
       check_dir "$repo" repo
     done
 )

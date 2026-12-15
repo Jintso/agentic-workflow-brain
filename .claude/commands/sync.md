@@ -53,7 +53,7 @@ Then run `<brain root>/scripts/check-claude-md.sh <brain root>`. It reads the fi
 | `MISSING` | A path one of the files names no longer exists | Find where the file went and propose the corrected pointer, or the pointer's removal. If the path is an example, not a pointer, put "for example" before it on its line: the checker skips what follows. |
 | `DANGLING` | One of the files is a symlink whose target is gone | Say where it pointed. Propose a real file in its place, or the symlink's removal. |
 | `NO-FILE` | A code location has none of the files | Offer the repo the *Brain* section from `/add-product` Phase 3, step 4. |
-| `NO-REPO` | A code location in `products/README.md` is not a folder on this machine | Find where the repo went and correct the *Code* column and the product's `README.md`. If it isn't on this machine, ask. |
+| `NO-REPO` | A code location in `products/README.md` is not a folder on this machine | Find where the repo went and correct the *Code* column and the product's `README.md`. If it isn't on this machine, ask. A repo kept on one other machine is written `` `path` on `host` `` in the *Code* column, and the checker skips it elsewhere: propose that when the user says so. |
 
 A file in a code repo changes only after the user agrees, so list those fixes and ask; fix the brain's own without asking.
 

@@ -160,6 +160,8 @@ products/<slug>/
 
    *Code pull* is there only when the repo's own rules say when its checkout is pulled, as its docs (Phase 1, item 6) or the user said: an editor holds the checkout open, for example, or the repo's agents move it themselves. `/resume` then leaves the repo as it is and gives the reason in its briefing, so write the reason in a few words. When *Code* names several repos, name each one to skip, with `; ` between them: `` **Code pull:** skip `~/code/game` — the editor holds it open ``. Leave the line out otherwise: `/resume` pulls every repo in *Code*, fast-forward only.
 
+   *Code* names a path on this machine, in this line and in the *Code* column of `products/README.md`. A repo kept on one other machine only, such as a build host, is written `` `path` on `host` ``, with the host's name as `uname -n` gives it there. `check-claude-md.sh` then checks it on that machine only, instead of reporting it missing on every other.
+
    *Current Status* holds the present only: `/wrap-up` replaces it at each session's end and never appends a session's story, which is the handoff's (`CLAUDE.md`, *File Conventions*, *Content*).
 
    Also create **Execution-Plan-Archive.md**: the parent line `> Part of [Product Name](README.md)`, the title `# Execution Plan Archive`, and the line "Finished phases move here whole, and the live plan keeps one line for each. Nothing is archived yet."
