@@ -4,7 +4,13 @@
 # Times in the brain are measured, never estimated (CLAUDE.md, Organisation-Wide
 # Conventions). This prints:
 #
-#   Start     the first timestamp in the session's transcript
+#   Start     the session's first turn. A transcript can open long before it: a
+#             file-history snapshot carries an older timestamp nested in it, and a
+#             /clear opens a transcript that may sit for days before its first prompt.
+#             After an earlier /wrap-up in the same session, the first turn after it:
+#             a second /wrap-up writes a new handoff, and the turns before belong to
+#             the first. A /wrap-up run again straight after one is the same wrap-up.
+#             A transcript with no turn records starts at its first record.
 #   End       the clock now, for the session running this shell; for any other
 #             session, its transcript's last record
 #   Duration  End minus Start, wall clock
@@ -21,6 +27,9 @@
 #             record comes before it (a transcript older than that field): it
 #             can count from an earlier turn's start. One turn of four minutes
 #             recorded 547, back to a prompt nine hours before it.
+#   Idle      the waits of an hour or more between two turns: their total, how
+#             many, and the longest, with its start and end. Left out when none
+#   Since     the end of the earlier /wrap-up the Start follows, if any
 #   Handoff   the same as one line for a handoff's **Time:** field
 #
 # Usage:
@@ -60,13 +69,16 @@ if [ -z "$transcript" ]; then
   exit 1
 fi
 
-first=$(grep -o -m 1 '"timestamp":"[^"]*"' "$transcript" | head -n 1 | cut -d'"' -f4)
+# The fallback Start, for a transcript with no turn records: its first record that
+# isn't a file-history snapshot, whose nested timestamp can be a day older.
+first=$(grep -v '^{"type":"file-history-snapshot"' "$transcript" | grep -o -m 1 '"timestamp":"[^"]*"' \
+  | head -n 1 | cut -d'"' -f4)
 if [ -z "$first" ]; then
   echo "No timestamp in $transcript." >&2
   exit 1
 fi
 
-start_s=$("$DATE" -d "$first" +%s)
+first_s=$("$DATE" -d "$first" +%s)
 if [ "$id" = "${CLAUDE_CODE_SESSION_ID:-}" ]; then
   end_s=$("$DATE" +%s)
 else  # a past session, or one running elsewhere: the clock now would be the wrong end
@@ -77,11 +89,14 @@ else  # a past session, or one running elsewhere: the clock now would be the wro
   end_s=$("$DATE" -d "$last" +%s)
 fi
 
-# Every record with a timestamp, in the transcript's order, as its kind, a value and
-# its time: O starts a turn (turnOrigin, with its turnIndex), C closes one
-# (turn_duration, with durationMs), R is any other. Left out are the file-history
-# snapshots, as for End, and the queue-operations a prompt writes as it is queued:
-# for a headless prompt that is just before its own turn starts.
+# Every record with a timestamp, in the transcript's order, as its kind, a value, a
+# /wrap-up flag and its time: O starts a turn (turnOrigin, with its turnIndex), flagged
+# 1 when its prompt is the slash command /wrap-up, S is Claude starting /wrap-up with
+# the Skill tool, which flags the turn it is in, C closes one (turn_duration, with
+# durationMs), R is any other. A /wrap-up Claude ran from a skill already loaded,
+# without either, leaves no mark. Left out are the file-history snapshots, as for End,
+# and the queue-operations a prompt writes as it is queued: for a headless prompt
+# that is just before its own turn starts.
 # A turn's later records (a message queued into it) carry the same turnIndex, so it
 # starts at the first. A closing record closes the open turn; one with no open turn
 # falls back to [its timestamp - durationMs, its timestamp]. A turn still open when
@@ -90,35 +105,67 @@ fi
 # Turns can still overlap, so the time inside them is the union of the intervals.
 records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-operation"' "$transcript" \
   | awk 'match($0, /"timestamp":"[^"]*"/) {
-           t = substr($0, RSTART + 13, RLENGTH - 14); k = "R"; v = "-"
+           t = substr($0, RSTART + 13, RLENGTH - 14); k = "R"; v = "-"; w = 0
            if (index($0, "\"subtype\":\"turn_duration\"")) {
              k = "C"; v = match($0, /"durationMs":[0-9]+/) ? substr($0, RSTART + 13, RLENGTH - 13) : 0
            } else if (index($0, "\"turnOrigin\"")) {
              k = "O"; if (match($0, /"turnIndex":[0-9]+/)) v = substr($0, RSTART + 12, RLENGTH - 12)
+             if (index($0, "<command-name>/wrap-up</command-name>")) w = 1
+           } else if (match($0, /"name":"Skill","input":\{"skill":"([^"]*:)?wrap-up"/)) {
+             k = "S"
            }
-           print k "\t" v "\t" t
+           print k "\t" v "\t" w "\t" t
          }')
+start_s=$first_s
 turns=0
 turn_s=0
 running=0
+since=""
+idle=""
 if [ -n "$records" ]; then
-  intervals=$(paste <(cut -f1,2 <<<"$records") <(cut -f3 <<<"$records" | "$DATE" -f - +%s.%3N) \
+  # One line per turn: its start, its end, its /wrap-up flag, and "running" for a last
+  # turn with no closing record, sorted by start.
+  intervals=$(paste <(cut -f1-3 <<<"$records") <(cut -f4 <<<"$records" | "$DATE" -f - +%s.%3N) \
     | awk -v end="$end_s" '
-        $1 == "O" { if (open && ($2 == "-" || $2 != cur)) { printf "%.3f %.3f\n", start, last; open = 0 }
-                    if ($2 == "-") start = $3; else { if (!($2 in first)) first[$2] = $3; start = first[$2] }
+        function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, wr, tag }
+        $1 == "O" { if (open && ($2 == "-" || $2 != cur)) { emit(start, last, ""); open = 0 }
+                    if ($2 == "-") { start = $4; wr = $3 }
+                    else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0 }
+                           if ($3) fw[$2] = 1
+                           start = first[$2]; wr = fw[$2] }
                     cur = $2; open = 1 }
-        $1 == "C" { if (open) printf "%.3f %.3f\n", start, $3; else printf "%.3f %.3f\n", $3 - $2 / 1000, $3
+        $1 == "S" { if (open) { wr = 1; if (cur != "-") fw[cur] = 1 } }
+        $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; emit($4 - $2 / 1000, $4, "") }
                     open = 0 }
-                  { if ($3 > last) last = $3 }
-        END       { if (open) printf "%.3f %.3f running\n", start, end }')
+                  { if ($4 > last) last = $4 }
+        END       { if (open) emit(start, end, " running") }' | sort -n)
+  # The window: from the first turn after the /wrap-up before this one, and the end of
+  # that /wrap-up, or "-". Walking back from the last turn, first over the /wrap-up
+  # turns at the end (this run, and any run again straight before it), then over the
+  # work since the /wrap-up before.
+  read -r window_s since_s < <(awk 'NF { n++; s[n] = $1; e[n] = $2; w[n] = $3 }
+      END { if (!n) exit
+            i = n; while (i >= 1 && w[i]) i--
+            while (i >= 1 && !w[i]) i--
+            printf "%.3f %s\n", s[i + 1], (i ? sprintf("%.3f", e[i]) : "-") }' <<<"$intervals")
+  if [ -n "${window_s:-}" ]; then
+    intervals=$(awk -v ws="$window_s" 'NF && $1 >= ws' <<<"$intervals")
+    if grep -q '^O' <<<"$records" && [ "${window_s%.*}" -gt "$start_s" ]; then start_s=${window_s%.*}; fi
+    if [ "$since_s" != "-" ]; then since=${since_s%.*}; fi
+  fi
   case "$intervals" in *running) running=1 ;; esac
-  turns=$(awk 'NF && $3 != "running" { n++ } END { print n + 0 }' <<<"$intervals")
-  turn_s=$(printf '%s\n' "$intervals" | sort -n \
-    | awk 'NF == 0 { next }
-           !seen++ { s = $1; e = $2; next }
-           $1 > e { t += e - s; s = $1; e = $2; next }
-           $2 > e { e = $2 }
-           END { if (seen) t += e - s; printf "%d\n", t }')
+  turns=$(awk 'NF && $4 != "running" { n++ } END { print n + 0 }' <<<"$intervals")
+  union=$(awk 'NF == 0 { next }
+               !seen++ { s = $1; e = $2; next }
+               $1 > e { print s, e; s = $1; e = $2; next }
+               $2 > e { e = $2 }
+               END { if (seen) print s, e }' <<<"$intervals")
+  turn_s=$(awk '{ t += $2 - $1 } END { printf "%d\n", t }' <<<"$union")
+  # The waits of an hour or more between turns: how many, their total, the longest,
+  # and its start and end.
+  idle=$(awk 'NR > 1 && $1 - pe >= 3600 { n++; t += $1 - pe; if ($1 - pe > best) { best = $1 - pe; bs = pe; be = $1 } }
+              { pe = $2 }
+              END { if (n) printf "%d %d %d %d %d\n", n, t, best, bs, be }' <<<"$union")
 fi
 
 span() {  # seconds -> "2 h 05 min" or "45 min"
@@ -126,8 +173,9 @@ span() {  # seconds -> "2 h 05 min" or "45 min"
   if [ "$m" -ge 60 ]; then printf '%d h %02d min' $(( m / 60 )) $(( m % 60 )); else printf '%d min' "$m"; fi
 }
 
-start=$("$DATE" -d "@$start_s" '+%F %T %Z')
-end=$("$DATE" -d "@$end_s" '+%F %T %Z')
+at() { "$DATE" -d "@$1" '+%F %T %Z'; }
+start=$(at "$start_s")
+end=$(at "$end_s")
 duration=$(span $(( end_s - start_s )))
 in_turns=$(span "$turn_s")
 
@@ -140,12 +188,27 @@ if [ "$running" = 1 ]; then
   if [ "$id" = "${CLAUDE_CODE_SESSION_ID:-}" ]; then upto="the clock"; else upto="its last record"; fi
   if [ "$turns" = 0 ]; then  # the session's first turn
     echo "Turns:    $in_turns inside the running turn, counted up to $upto"
-    echo "Handoff:  **Time:** $start → $end: $duration, $in_turns of it inside Claude's running turn (\`scripts/session-times.sh\`)"
+    handoff="$in_turns of it inside Claude's running turn"
   else
     echo "Turns:    $in_turns inside ${counted/turn/completed turn} and the running one, counted up to $upto"
-    echo "Handoff:  **Time:** $start → $end: $duration, $in_turns of it inside Claude's $counted and the running one (\`scripts/session-times.sh\`)"
+    handoff="$in_turns of it inside Claude's $counted and the running one"
   fi
 else
   echo "Turns:    $in_turns inside ${counted/turn/completed turn}"
-  echo "Handoff:  **Time:** $start → $end: $duration, $in_turns of it inside Claude's $counted (\`scripts/session-times.sh\`)"
+  handoff="$in_turns of it inside Claude's $counted"
 fi
+if [ -n "$idle" ]; then
+  read -r waits idle_s longest_s from_s to_s <<<"$idle"
+  if [ "$waits" = 1 ]; then
+    echo "Idle:     $(span "$idle_s"), from $(at "$from_s") to $(at "$to_s")"
+    handoff="$handoff, and $(span "$idle_s") idle, from $(at "$from_s") to $(at "$to_s")"
+  else
+    echo "Idle:     $(span "$idle_s") in $waits waits of an hour or more, the longest $(span "$longest_s") from $(at "$from_s") to $(at "$to_s")"
+    handoff="$handoff, and $(span "$idle_s") idle in $waits waits of an hour or more, the longest from $(at "$from_s") to $(at "$to_s")"
+  fi
+fi
+if [ -n "$since" ]; then
+  echo "Since:    the /wrap-up that ended at $(at "$since"): the turns before it belong to its handoff"
+  handoff="$handoff, since the \`/wrap-up\` that ended at $(at "$since")"
+fi
+echo "Handoff:  **Time:** $start → $end: $duration, $handoff (\`scripts/session-times.sh\`)"
