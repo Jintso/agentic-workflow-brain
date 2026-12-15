@@ -12,7 +12,7 @@ A brain kept in git may have been pushed to from another machine since the last 
 
 - Pulled, or already up to date → continue.
 - Not a git repository, or no upstream → continue with the local copy, and say so in one line.
-- Uncommitted changes in the brain → another session has it open, or one ended without `/wrap-up`. Show `git status --short` in the briefing, and don't commit those files: they are not this session's. They don't stop the pull, since `--ff-only` refuses rather than overwrite a changed file.
+- Uncommitted changes in the brain → another session has it open, or one ended without `/wrap-up`. Show `git status --short` in the briefing, and don't commit those files: they are not this session's. They don't stop the pull, since `--ff-only` refuses rather than overwrite a changed file. If some are the chosen product's files (Step 1), ask whether a session of that product is still open. If none is, offer to take them on: say what they change (`git diff`), and this session's `/wrap-up` records them in its handoff and commits them. The ended session's transcript, if it is on this machine, gives its times and the user's words: `scripts/session-times.sh <its id>` and `scripts/user-words.sh <its id>`.
 - Commits ahead of the remote (`git status --short --branch` shows `ahead`) → commands of a session that ended without `/wrap-up`, or of one still open, committed and didn't push. List them in the briefing (`git log --oneline @{u}..`). Don't push them: the next `/wrap-up` does.
 - The pull fails (offline, a refused overwrite, or the histories diverged) → continue with the local copy and tell the user why. Never merge, rebase, stash or reset the brain on your own.
 
@@ -89,5 +89,5 @@ Offer the top recommendations but let the user choose freely: a recommended step
 - **Summarise, don't dump.** The user can open any file themselves.
 - **Reference files by path** (`products/<slug>/engineering/Architecture.md`) so the user can find them.
 - **Stale brain?** If you see TODOs, placeholders or outdated information, mention it briefly and offer to update.
-- **Plan drift?** If completed work isn't reflected in the execution plan, offer `/sync` after the briefing.
+- **Plan drift?** If completed work isn't reflected in the execution plan, offer to bring this product's plan up to date after the briefing. `/sync` checks the whole brain, and runs from the brain once the product sessions have ended.
 - **Stay in one product.** If the user wants to switch, run `/resume <other-slug>` rather than blending contexts.

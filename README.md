@@ -18,7 +18,7 @@ Ten **Claude Code slash commands** plus a folder convention. Together they give 
 | `/init-brain` | Interactive wizard. Creates the shared structure and the first product. |
 | `/add-product` | Reads the product's code and any spec kept elsewhere, checks the docs against the code, interviews you about the rest, and generates its self-contained folder. |
 | `/resume [product]` | Pulls the brain and the product's code if they are in git, loads context, shows progress, recommends what to work on. `/resume brain` picks up the last session that changed the brain itself. |
-| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. |
+| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. It names the code repos' unpushed commits and asks before committing or pushing them. Run again later in the same session, it writes a new handoff for the work since. |
 | `/status [product\|all]` | Portfolio dashboard across products, or a deep dive on one. |
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
 | `/sprint [product\|all]` | Plans a week of work with daily themes and effort estimates. |
@@ -197,7 +197,7 @@ These are what make the brain navigable by both people and agents. `CLAUDE.md` c
 - **Code is referenced, not linked.** `src/main.rs` in backticks. The code is not part of the brain.
 - **Naming:** folders lowercase kebab-case, documents PascalCase with hyphens, handoffs and ADRs numbered per product.
 - **Status is the present only.** A product's *Current Status*, its portfolio row and its index line are replaced at each `/wrap-up`, never appended to. A phase whose steps are all done moves whole to `Execution-Plan-Archive.md` and leaves one line in the plan. The handoffs are the record of each session.
-- **Times are measured, never estimated.** A start, end or duration comes from `date` stamps written at the time, or from a recorded timestamp: a commit, a log line, the session transcript. `scripts/session-times.sh` reads a session's start, end and time inside Claude's turns from Claude Code's local transcript, and `/wrap-up` copies its line into the handoff. The transcript format isn't a public interface, so if the script finds nothing, the handoff says `not recorded`. It needs GNU `date`: on macOS, `brew install coreutils`.
+- **Times are measured, never estimated.** A start, end or duration comes from `date` stamps written at the time, or from a recorded timestamp: a commit, a log line, the session transcript. `scripts/session-times.sh` reads a session's start, end and time inside Claude's turns from Claude Code's local transcript, and `/wrap-up` copies its line into the handoff. The start is the session's first turn, or after a second `/wrap-up` the first turn after the earlier one, and a wait of an hour or more between turns is given as idle time. The transcript format isn't a public interface, so if the script finds nothing, the handoff says `not recorded`. It needs GNU `date`: on macOS, `brew install coreutils`.
 - **The user is quoted, not recalled.** A handoff quotes the user's decisions in their own words, and a compaction summary rewords them. `scripts/user-words.sh` prints every message the user sent in a session and every answer they gave to Claude's questions, word for word from the same transcript, and `/wrap-up` quotes from it. It needs `jq`.
 - **A `CLAUDE.md` is a map,** the brain's and every code repo's: inline only the rules that hold on every action and the *Compact Instructions*, everything else a one-line pointer to the file that holds it, and no copied status or counts.
 
@@ -214,7 +214,7 @@ It scans `BRAIN-INDEX.md`, `company/` and `products/` and reports broken links, 
 scripts/check-claude-md.sh        # from the brain root
 ```
 
-It reads the files Claude Code loads as project memory (`CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`) in the brain and at every product's code location (the *Code* column of `products/README.md`), and reports each path in backticks that no longer exists, so a pointer doesn't outlive the file it points to. It also reports a symlinked file whose target is gone, a code location with none of the files, and one that isn't on this machine. Home and absolute paths are checked only in `CLAUDE.local.md`, the one file that holds paths on this machine, such as the brain root. Placeholders, commands, URLs, examples (after "for example" or "e.g." on their line) and git-ignored paths are skipped. `/sync` runs it.
+It reads the files Claude Code loads as project memory (`CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`) in the brain and at every product's code location (the *Code* column of `products/README.md`), and reports each path in backticks that no longer exists, so a pointer doesn't outlive the file it points to. It also reports a symlinked file whose target is gone, a code location with none of the files, and one that isn't on this machine. A repo kept on one other machine only is written `` `path` on `host` `` in the *Code* column, and is checked on that machine alone. Home and absolute paths are checked only in `CLAUDE.local.md`, the one file that holds paths on this machine, such as the brain root. Placeholders, commands, URLs, examples (after "for example" or "e.g." on their line) and git-ignored paths are skipped. `/sync` runs it.
 
 ## Migrating From obsidian-brain, 1.0.0
 
@@ -261,8 +261,8 @@ A case is `tests/<script>/<case>.sh`, which builds a small brain, repo, transcri
 
 ## Tips
 
-- **Don't skip `/wrap-up`.** It is what makes `/resume` useful.
-- **Run `/sync` weekly** to keep the link graph clean.
+- **Don't skip `/wrap-up`.** It is what makes `/resume` useful. If you keep working after it and change the code or the brain, run it again before you close the session: it writes a new handoff for that work.
+- **Run `/sync` weekly, from the brain,** once the day's product sessions have ended. One run checks every product, so it needn't run in each product's session. Run beside a session still at work, it leaves that session's files and status lines alone.
 - **Version the brain with git.** Every session then has a diff you can read, and with a remote the brain follows you between machines (see *Where to Put the Brain*).
 - **Use whatever viewer you like.** Obsidian's graph view, VS Code's markdown preview, or GitHub's file browser all work, because it's just markdown and relative links.
 - **Pin the entry points** in your editor: `BRAIN-INDEX.md` and the product `README.md` you're working on.

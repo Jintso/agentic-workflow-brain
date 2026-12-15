@@ -6,7 +6,16 @@ You are auditing the whole brain for structural and content issues and fixing th
 
 Every brain path in this command (`BRAIN-INDEX.md`, `products/...`, `templates/...`, `scripts/...`) is relative to the **brain root**, not to the working directory. The brain root is the directory that holds both `BRAIN-INDEX.md` and `products/`: either the working directory or one attached with `--add-dir`. Find it first. If no such directory is available, stop and tell the user to attach the brain with `claude --add-dir /path/to/brain`. If the brain's `CLAUDE.md` is not in context, read it from the brain root. Run the link checker as `<brain root>/scripts/check-links.sh <brain root>`.
 
-In a brain kept in git, commit the brain files this command wrote when it finishes, and only those: stage them by explicit path, never with `git add -A` or `.`. The subject is `<slug>: /<command>, <what changed>`, or `brain: /<command>, <what changed>` when the change isn't one product's. Don't push: the session's `/wrap-up` pushes once, at its end. A code repository follows its own rules.
+In a brain kept in git, commit the brain files this command wrote when it finishes, and only those: stage them by explicit path, never with `git add -A` or `.`. Write each path out in the `git add` command: zsh passes a variable that holds several paths as one, and git refuses it. The subject is `<slug>: /<command>, <what changed>`, or `brain: /<command>, <what changed>` when the change isn't one product's. Don't push: the session's `/wrap-up` pushes once, at its end. A code repository follows its own rules.
+
+## When and Where to Run It
+
+One run covers the whole brain: every product folder, and each product's code repo through the *Code* column of `products/README.md`. Run it once, from the brain, rather than in each product's session, and best after the day's product sessions have ended with `/wrap-up`. A session still at work has files it hasn't committed and status lines its own `/wrap-up` will replace, and a second `/sync` running beside this one edits the same files.
+
+- **Started in a product's code repo?** Say in one line that `/sync` checks every product, not only this one, and that it is best run from the brain once the other sessions have ended. Then go on.
+- **Another session's files.** Before the first fix, run `git -C <brain root> status --short`. A file with uncommitted changes this session didn't make belongs to another session, still open or ended without `/wrap-up`: don't edit it and don't stage it. Report what it would have fixed there.
+- **A product still at work.** A commit to a product's folder after the commit of its latest handoff, and not this session's, comes from a command of a session that hasn't wrapped up yet, or never did. Its status lines aren't mechanical then: list them with the proposed fix and ask, rather than replacing them.
+- **Before committing,** run `git -C <brain root> status --short` again. If another session committed one of this run's files meanwhile, or a file now holds changes this run didn't make, leave it out of the commit and say so.
 
 ## What It Changes Without Asking
 
@@ -14,7 +23,7 @@ A fix is mechanical when the brain's own files decide it, with no judgement abou
 
 - What the link checker reports, where one fix is plainly right: a broken path or a stale anchor with one clear match, a missing parent line, an orphan's entry in its folder's `README.md`, a wikilink whose file exists.
 - An entry missing from a folder's `README.md`, and a row of `products/README.md` or a line of `BRAIN-INDEX.md` for a product folder that exists or no longer does.
-- The status lines, copied from the plan and the latest handoff: a product's row in `products/README.md`, its line in `BRAIN-INDEX.md`, the phase and date in its *Current Status*, and a step's `**Status:**` when its tasks and the handoffs agree.
+- The status lines, copied from the plan and the latest handoff: a product's row in `products/README.md`, its line in `BRAIN-INDEX.md`, the phase and date in its *Current Status*, and a step's `**Status:**` when its tasks and the handoffs agree. Not for a product still at work (*When and Where to Run It*).
 - A phase whose steps are all `completed`, moved whole to `Execution-Plan-Archive.md` and left as its one-line entry.
 
 Everything else is content, and changes only after the user agrees: list each with its file and line and a proposed fix, and ask. That covers any other wording (a count, a fact, a tense, a description), a checkbox, a feature spec's status, a link that isn't broken, a session paragraph to move to the archive, and a file to create or remove.
@@ -44,7 +53,7 @@ Then run `<brain root>/scripts/check-claude-md.sh <brain root>`. It reads the fi
 | `MISSING` | A path one of the files names no longer exists | Find where the file went and propose the corrected pointer, or the pointer's removal. If the path is an example, not a pointer, put "for example" before it on its line: the checker skips what follows. |
 | `DANGLING` | One of the files is a symlink whose target is gone | Say where it pointed. Propose a real file in its place, or the symlink's removal. |
 | `NO-FILE` | A code location has none of the files | Offer the repo the *Brain* section from `/add-product` Phase 3, step 4. |
-| `NO-REPO` | A code location in `products/README.md` is not a folder on this machine | Find where the repo went and correct the *Code* column and the product's `README.md`. If it isn't on this machine, ask. |
+| `NO-REPO` | A code location in `products/README.md` is not a folder on this machine | Find where the repo went and correct the *Code* column and the product's `README.md`. If it isn't on this machine, ask. A repo kept on one other machine is written `` `path` on `host` `` in the *Code* column, and the checker skips it elsewhere: propose that when the user says so. |
 
 A file in a code repo changes only after the user agrees, so list those fixes and ask; fix the brain's own without asking.
 
@@ -115,6 +124,7 @@ Brain health: [Healthy / Needs Attention / Needs Repair]
 
 ## Behavior
 
+- **One run for the whole brain,** from the brain, after the product sessions have ended (*When and Where to Run It*). Leave another session's uncommitted files alone.
 - **Auto-fix mechanical issues** without asking, as *What It Changes Without Asking* lists them, and nothing more.
 - **Ask before changing content**: every other edit, a file created or removed, a link that isn't broken. Group the questions by product, each with its file, line and proposed fix.
 - **Never change a record:** handoffs, ADRs, sprint files, the archive's finished phases.

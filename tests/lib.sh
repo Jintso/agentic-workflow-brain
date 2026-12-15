@@ -42,6 +42,9 @@ repo() {
 # HH:MM:SS[.mmm] on 2026-11-06, in UTC.
 #   prompt <n>    a prompt that starts turn <n> (turnOrigin, turnPosition)
 #   prompt-old    a prompt from before turnPosition: turnOrigin only
+#   wrap-up <n>   the slash command /wrap-up, typed as the prompt that starts turn <n>
+#   clear         the /clear that opens a transcript: a user record with no turnOrigin
+#   skill-wrap-up Claude starting /wrap-up itself, with the Skill tool, inside a turn
 #   reply         an assistant message
 #   close <ms>    the turn_duration record that closes a turn, durationMs <ms>
 #   queued        a queue-operation, written as a prompt is queued
@@ -54,6 +57,9 @@ rec() {
   case "$1" in
     prompt)     printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     prompt-old) printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","sessionId":"s1"}\n' "$t" ;;
+    wrap-up)    printf '{"type":"user","message":{"role":"user","content":"<command-message>wrap-up</command-message>\\n<command-name>/wrap-up</command-name>"},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
+    skill-wrap-up) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"wrap-up"},"caller":{"type":"direct"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
+    clear)      printf '{"type":"user","message":{"role":"user","content":"<command-name>/clear</command-name>\\n<command-message>clear</command-message>"},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     reply)      printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Done."}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     close)      printf '{"type":"system","subtype":"turn_duration","durationMs":%s,"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
     queued)     printf '{"type":"queue-operation","operation":"enqueue","timestamp":"%s","sessionId":"s1"}\n' "$t" ;;

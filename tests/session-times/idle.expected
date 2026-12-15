@@ -1,0 +1,7 @@
+Start:    2026-11-06 01:00:00 UTC
+End:      2026-11-06 09:20:00 UTC
+Duration: 8 h 20 min
+Turns:    40 min inside 4 completed turns
+Idle:     7 h 00 min in 2 waits of an hour or more, the longest 5 h 00 min from 2026-11-06 04:10:00 UTC to 2026-11-06 09:10:00 UTC
+Handoff:  **Time:** 2026-11-06 01:00:00 UTC → 2026-11-06 09:20:00 UTC: 8 h 20 min, 40 min of it inside Claude's 4 turns, and 7 h 00 min idle in 2 waits of an hour or more, the longest from 2026-11-06 04:10:00 UTC to 2026-11-06 09:10:00 UTC (`scripts/session-times.sh`)
+exit 0
