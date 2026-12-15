@@ -18,7 +18,7 @@ Ten **Claude Code slash commands** plus a folder convention. Together they give 
 | `/init-brain` | Interactive wizard. Creates the shared structure and the first product. |
 | `/add-product` | Reads the product's code and any spec kept elsewhere, checks the docs against the code, interviews you about the rest, and generates its self-contained folder. |
 | `/resume [product]` | Pulls the brain and the product's code if they are in git, loads context, shows progress, recommends what to work on. `/resume brain` picks up the last session that changed the brain itself. |
-| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. |
+| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. It names the code repos' unpushed commits and asks before committing or pushing them. Run again later in the same session, it writes a new handoff for the work since. |
 | `/status [product\|all]` | Portfolio dashboard across products, or a deep dive on one. |
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
 | `/sprint [product\|all]` | Plans a week of work with daily themes and effort estimates. |
@@ -261,7 +261,7 @@ A case is `tests/<script>/<case>.sh`, which builds a small brain, repo, transcri
 
 ## Tips
 
-- **Don't skip `/wrap-up`.** It is what makes `/resume` useful.
+- **Don't skip `/wrap-up`.** It is what makes `/resume` useful. If you keep working after it and change the code or the brain, run it again before you close the session: it writes a new handoff for that work.
 - **Run `/sync` weekly, from the brain,** once the day's product sessions have ended. One run checks every product, so it needn't run in each product's session. Run beside a session still at work, it leaves that session's files and status lines alone.
 - **Version the brain with git.** Every session then has a diff you can read, and with a remote the brain follows you between machines (see *Where to Put the Brain*).
 - **Use whatever viewer you like.** Obsidian's graph view, VS Code's markdown preview, or GitHub's file browser all work, because it's just markdown and relative links.
