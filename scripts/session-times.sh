@@ -10,6 +10,10 @@
 #             After an earlier /wrap-up in the same session, the first turn after it:
 #             a second /wrap-up writes a new handoff, and the turns before belong to
 #             the first. A /wrap-up run again straight after one is the same wrap-up.
+#             A turn is a /wrap-up if its prompt is the slash command, if Claude
+#             started it with the Skill tool, or if Claude created a handoff in it:
+#             the mark every /wrap-up leaves, also one asked for in plain words or
+#             run inside another skill's turn.
 #             A transcript with no turn records starts at its first record.
 #   End       the clock now, for the session running this shell; for any other
 #             session, its transcript's last record
@@ -92,11 +96,14 @@ fi
 # Every record with a timestamp, in the transcript's order, as its kind, a value, a
 # /wrap-up flag and its time: O starts a turn (turnOrigin, with its turnIndex), flagged
 # 1 when its prompt is the slash command /wrap-up, S is Claude starting /wrap-up with
-# the Skill tool, which flags the turn it is in, C closes one (turn_duration, with
-# durationMs), R is any other. A /wrap-up Claude ran from a skill already loaded,
-# without either, leaves no mark. Left out are the file-history snapshots, as for End,
-# and the queue-operations a prompt writes as it is queued: for a headless prompt
-# that is just before its own turn starts.
+# the Skill tool, which flags the turn it is in, H is a handoff-NNN.md that Claude's
+# Write created, with its folder, C closes a turn (turn_duration, with durationMs), R
+# is any other. H flags its turn too, unless the turn created two handoffs in one
+# folder: /wrap-up writes one per product and one for the brain, so that is a copy,
+# such as /migrate's. A handoff written by a shell command (cat >) leaves no H. Left
+# out are the file-history snapshots, as for End, and the queue-operations a prompt
+# writes as it is queued: for a headless prompt that is just before its own turn
+# starts.
 # A turn's later records (a message queued into it) carry the same turnIndex, so it
 # starts at the first. A closing record closes the open turn; one with no open turn
 # falls back to [its timestamp - durationMs, its timestamp]. A turn still open when
@@ -113,6 +120,9 @@ records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-oper
              if (index($0, "<command-name>/wrap-up</command-name>")) w = 1
            } else if (match($0, /"name":"Skill","input":\{"skill":"([^"]*:)?wrap-up"/)) {
              k = "S"
+           } else if (match($0, /"toolUseResult":\{"type":"create","filePath":"[^"]*\/handoffs\/handoff-[0-9]+\.md"/)) {
+             k = "H"; v = substr($0, RSTART, RLENGTH); sub(/^.*"filePath":"/, "", v)
+             sub(/\/handoff-[0-9]+\.md"$/, "", v); gsub(/[[:space:]]/, "_", v)
            }
            print k "\t" v "\t" w "\t" t
          }')
@@ -127,15 +137,16 @@ if [ -n "$records" ]; then
   # turn with no closing record, sorted by start.
   intervals=$(paste <(cut -f1-3 <<<"$records") <(cut -f4 <<<"$records" | "$DATE" -f - +%s.%3N) \
     | awk -v end="$end_s" '
-        function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, wr, tag }
+        function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, wr || (hk[tk] && !hx[tk]), tag }
         $1 == "O" { if (open && ($2 == "-" || $2 != cur)) { emit(start, last, ""); open = 0 }
-                    if ($2 == "-") { start = $4; wr = $3 }
+                    if ($2 == "-") { start = $4; wr = $3; tk = "r" NR }
                     else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0 }
                            if ($3) fw[$2] = 1
-                           start = first[$2]; wr = fw[$2] }
+                           start = first[$2]; wr = fw[$2]; tk = $2 }
                     cur = $2; open = 1 }
         $1 == "S" { if (open) { wr = 1; if (cur != "-") fw[cur] = 1 } }
-        $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; emit($4 - $2 / 1000, $4, "") }
+        $1 == "H" { if (open) { if (++hn[tk, $2] == 1) hk[tk] = 1; else hx[tk] = 1 } }
+        $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; tk = ""; emit($4 - $2 / 1000, $4, "") }
                     open = 0 }
                   { if ($4 > last) last = $4 }
         END       { if (open) emit(start, end, " running") }' | sort -n)
