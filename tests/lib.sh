@@ -45,6 +45,7 @@ repo() {
 #   wrap-up <n>   the slash command /wrap-up, typed as the prompt that starts turn <n>
 #   clear         the /clear that opens a transcript: a user record with no turnOrigin
 #   skill-wrap-up Claude starting /wrap-up itself, with the Skill tool, inside a turn
+#   handoff <path> the result of Claude's Write creating the file <path>
 #   reply         an assistant message
 #   close <ms>    the turn_duration record that closes a turn, durationMs <ms>
 #   queued        a queue-operation, written as a prompt is queued
@@ -59,6 +60,7 @@ rec() {
     prompt-old) printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","sessionId":"s1"}\n' "$t" ;;
     wrap-up)    printf '{"type":"user","message":{"role":"user","content":"<command-message>wrap-up</command-message>\\n<command-name>/wrap-up</command-name>"},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     skill-wrap-up) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"wrap-up"},"caller":{"type":"direct"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
+    handoff)    printf '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":"File created successfully at: %s"}]},"timestamp":"%s","toolUseResult":{"type":"create","filePath":"%s","content":"> Part of [Handoffs](README.md)","structuredPatch":[],"originalFile":null},"sessionId":"s1"}\n' "$3" "$t" "$3" ;;
     clear)      printf '{"type":"user","message":{"role":"user","content":"<command-name>/clear</command-name>\\n<command-message>clear</command-message>"},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     reply)      printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Done."}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     close)      printf '{"type":"system","subtype":"turn_duration","durationMs":%s,"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;

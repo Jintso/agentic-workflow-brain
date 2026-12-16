@@ -8,6 +8,16 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 2.9.1 — 2026-12-16
+
+### Fixed
+
+- `scripts/session-times.sh` also knows an earlier `/wrap-up` by the handoff it created, besides the typed command and the Skill tool. A `/wrap-up` asked for in plain words, or run inside another skill's turn, leaves neither of those, so a later `/wrap-up` counted from the one before it and took in the whole session the missed one had recorded: in one conversation, its handoff began 15 hours early. A turn that creates two handoffs in one folder is copying them, as `/migrate` does, and doesn't count as a `/wrap-up`
+
+### Upgrade
+
+- Nothing to do: the installer replaces the script
+
 ## 2.9.0 — 2026-12-15
 
 ### Changed
