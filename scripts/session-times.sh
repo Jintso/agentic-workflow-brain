@@ -13,7 +13,12 @@
 #             A turn is a /wrap-up if its prompt is the slash command, if Claude
 #             started it with the Skill tool, or if Claude created a handoff in it:
 #             the mark every /wrap-up leaves, also one asked for in plain words or
-#             run inside another skill's turn.
+#             run inside another skill's turn. In the session running this shell,
+#             a running turn that a task notification or a peer's message started,
+#             not a prompt, is a /wrap-up too: a /wrap-up that waits on a run or an
+#             agent goes on in the turn the notification starts, and runs this
+#             script again before it leaves any mark. A running turn that a prompt
+#             started is new work, even straight after a /wrap-up.
 #             A transcript with no turn records starts at its first record.
 #   End       the clock now, for the session running this shell; for any other
 #             session, its transcript's last record
@@ -83,7 +88,9 @@ if [ -z "$first" ]; then
 fi
 
 first_s=$("$DATE" -d "$first" +%s)
-if [ "$id" = "${CLAUDE_CODE_SESSION_ID:-}" ]; then
+own=0
+if [ "$id" = "${CLAUDE_CODE_SESSION_ID:-}" ]; then own=1; fi
+if [ "$own" = 1 ]; then
   end_s=$("$DATE" +%s)
 else  # a past session, or one running elsewhere: the clock now would be the wrong end
   # Its last record, leaving out the file-history snapshots Claude Code writes after the
@@ -95,7 +102,8 @@ fi
 
 # Every record with a timestamp, in the transcript's order, as its kind, a value, a
 # /wrap-up flag and its time: O starts a turn (turnOrigin, with its turnIndex), flagged
-# 1 when its prompt is the slash command /wrap-up, S is Claude starting /wrap-up with
+# 1 when its prompt is the slash command /wrap-up, and n when no prompt started it but
+# a task notification or a peer's message, S is Claude starting /wrap-up with
 # the Skill tool, which flags the turn it is in, H is a handoff-NNN.md that Claude's
 # Write created, with its folder, C closes a turn (turn_duration, with durationMs), R
 # is any other. H flags its turn too, unless the turn created two handoffs in one
@@ -103,7 +111,8 @@ fi
 # such as /migrate's. A handoff written by a shell command (cat >) leaves no H. Left
 # out are the file-history snapshots, as for End, and the queue-operations a prompt
 # writes as it is queued: for a headless prompt that is just before its own turn
-# starts.
+# starts. A compaction's summary is an R: it copies the turnOrigin, turnIndex and
+# timestamp of a turn long closed, and would open that turn again.
 # A turn's later records (a message queued into it) carry the same turnIndex, so it
 # starts at the first. A closing record closes the open turn; one with no open turn
 # falls back to [its timestamp - durationMs, its timestamp]. A turn still open when
@@ -115,9 +124,10 @@ records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-oper
            t = substr($0, RSTART + 13, RLENGTH - 14); k = "R"; v = "-"; w = 0
            if (index($0, "\"subtype\":\"turn_duration\"")) {
              k = "C"; v = match($0, /"durationMs":[0-9]+/) ? substr($0, RSTART + 13, RLENGTH - 13) : 0
-           } else if (index($0, "\"turnOrigin\"")) {
+           } else if (index($0, "\"turnOrigin\"") && !index($0, "\"isCompactSummary\":true")) {
              k = "O"; if (match($0, /"turnIndex":[0-9]+/)) v = substr($0, RSTART + 12, RLENGTH - 12)
              if (index($0, "<command-name>/wrap-up</command-name>")) w = 1
+             else if (match($0, /"turnOrigin":"(task_notification|peer)"/)) w = "n"
            } else if (match($0, /"name":"Skill","input":\{"skill":"([^"]*:)?wrap-up"/)) {
              k = "S"
            } else if (match($0, /"toolUseResult":\{"type":"create","filePath":"[^"]*\/handoffs\/handoff-[0-9]+\.md"/)) {
@@ -134,22 +144,26 @@ since=""
 idle=""
 if [ -n "$records" ]; then
   # One line per turn: its start, its end, its /wrap-up flag, and "running" for a last
-  # turn with no closing record, sorted by start.
+  # turn with no closing record, sorted by start. In the session running this shell,
+  # the running turn is the one running this script. When a task notification or a
+  # peer's message started it, it is a /wrap-up that went on after waiting on a run or
+  # an agent, so it is flagged. In another session's transcript the last turn is only
+  # the last, and can be new work: it keeps its own marks.
   intervals=$(paste <(cut -f1-3 <<<"$records") <(cut -f4 <<<"$records" | "$DATE" -f - +%s.%3N) \
-    | awk -v end="$end_s" '
+    | awk -v end="$end_s" -v own="$own" '
         function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, wr || (hk[tk] && !hx[tk]), tag }
         $1 == "O" { if (open && ($2 == "-" || $2 != cur)) { emit(start, last, ""); open = 0 }
-                    if ($2 == "-") { start = $4; wr = $3; tk = "r" NR }
-                    else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0 }
-                           if ($3) fw[$2] = 1
-                           start = first[$2]; wr = fw[$2]; tk = $2 }
+                    if ($2 == "-") { start = $4; wr = ($3 == 1); wn = ($3 == "n"); tk = "r" NR }
+                    else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0; fn[$2] = ($3 == "n") }
+                           if ($3 == 1) fw[$2] = 1
+                           start = first[$2]; wr = fw[$2]; wn = fn[$2]; tk = $2 }
                     cur = $2; open = 1 }
         $1 == "S" { if (open) { wr = 1; if (cur != "-") fw[cur] = 1 } }
         $1 == "H" { if (open) { if (++hn[tk, $2] == 1) hk[tk] = 1; else hx[tk] = 1 } }
         $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; tk = ""; emit($4 - $2 / 1000, $4, "") }
                     open = 0 }
                   { if ($4 > last) last = $4 }
-        END       { if (open) emit(start, end, " running") }' | sort -n)
+        END       { if (open) { if (own && wn) wr = 1; emit(start, end, " running") } }' | sort -n)
   # The window: from the first turn after the /wrap-up before this one, and the end of
   # that /wrap-up, or "-". Walking back from the last turn, first over the /wrap-up
   # turns at the end (this run, and any run again straight before it), then over the
@@ -196,7 +210,7 @@ echo "Start:    $start"
 echo "End:      $end"
 echo "Duration: $duration"
 if [ "$running" = 1 ]; then
-  if [ "$id" = "${CLAUDE_CODE_SESSION_ID:-}" ]; then upto="the clock"; else upto="its last record"; fi
+  if [ "$own" = 1 ]; then upto="the clock"; else upto="its last record"; fi
   if [ "$turns" = 0 ]; then  # the session's first turn
     echo "Turns:    $in_turns inside the running turn, counted up to $upto"
     handoff="$in_turns of it inside Claude's running turn"

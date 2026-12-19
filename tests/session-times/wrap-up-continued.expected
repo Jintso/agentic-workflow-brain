@@ -1,0 +1,6 @@
+Start:    2026-11-06 01:00:00 UTC
+End:      2026-11-06 02:10:10 UTC
+Duration: 1 h 10 min
+Turns:    36 min inside 2 completed turns and the running one, counted up to the clock
+Handoff:  **Time:** 2026-11-06 01:00:00 UTC → 2026-11-06 02:10:10 UTC: 1 h 10 min, 36 min of it inside Claude's 2 turns and the running one (`scripts/session-times.sh`)
+exit 0

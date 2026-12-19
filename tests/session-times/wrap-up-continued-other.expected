@@ -1,0 +1,7 @@
+Start:    2026-11-06 02:10:00 UTC
+End:      2026-11-06 02:10:05 UTC
+Duration: 0 min
+Turns:    0 min inside the running turn, counted up to its last record
+Since:    the /wrap-up that ended at 2026-11-06 01:46:00 UTC: the turns before it belong to its handoff
+Handoff:  **Time:** 2026-11-06 02:10:00 UTC → 2026-11-06 02:10:05 UTC: 0 min, 0 min of it inside Claude's running turn, since the `/wrap-up` that ended at 2026-11-06 01:46:00 UTC (`scripts/session-times.sh`)
+exit 0
