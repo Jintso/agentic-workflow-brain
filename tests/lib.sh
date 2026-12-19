@@ -43,6 +43,9 @@ repo() {
 #   prompt <n>    a prompt that starts turn <n> (turnOrigin, turnPosition)
 #   prompt-old    a prompt from before turnPosition: turnOrigin only
 #   wrap-up <n>   the slash command /wrap-up, typed as the prompt that starts turn <n>
+#   notification <n> a task notification that starts turn <n>, no prompt
+#   compact <n>   a compaction's summary, written in a later turn: it copies turn
+#                 <n>'s turnOrigin and turnIndex, and <time> is turn <n>'s start
 #   clear         the /clear that opens a transcript: a user record with no turnOrigin
 #   skill-wrap-up Claude starting /wrap-up itself, with the Skill tool, inside a turn
 #   handoff <path> the result of Claude's Write creating the file <path>
@@ -59,6 +62,8 @@ rec() {
     prompt)     printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     prompt-old) printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","sessionId":"s1"}\n' "$t" ;;
     wrap-up)    printf '{"type":"user","message":{"role":"user","content":"<command-message>wrap-up</command-message>\\n<command-name>/wrap-up</command-name>"},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
+    notification) printf '{"type":"user","message":{"role":"user","content":"<task-notification>\\n<task-id>b1</task-id>\\n<status>completed</status>\\n</task-notification>"},"timestamp":"%s","turnOrigin":"task_notification","turnPosition":{"promptIndex":1,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" ;;
+    compact)    printf '{"type":"user","isVisibleInTranscriptOnly":true,"isCompactSummary":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     skill-wrap-up) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"wrap-up"},"caller":{"type":"direct"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     handoff)    printf '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":"File created successfully at: %s"}]},"timestamp":"%s","toolUseResult":{"type":"create","filePath":"%s","content":"> Part of [Handoffs](README.md)","structuredPatch":[],"originalFile":null},"sessionId":"s1"}\n' "$3" "$t" "$3" ;;
     clear)      printf '{"type":"user","message":{"role":"user","content":"<command-name>/clear</command-name>\\n<command-message>clear</command-message>"},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
@@ -68,6 +73,21 @@ rec() {
     snapshot)   printf '{"type":"file-history-snapshot","messageId":"m1","snapshot":{"messageId":"m1","trackedFileBackups":{},"timestamp":"%s"},"isSnapshotUpdate":false}\n' "$t" ;;
     *)          echo "rec: unknown kind $1" >&2; return 1 ;;
   esac >> "$f"
+}
+
+# clock <time>: s1 becomes the session running this shell, and its clock stands at
+# <time>, HH:MM:SS on 2026-11-06 in UTC. A date first on PATH prints that time for
+# `date +%s`, the clock reading, and hands every other call to GNU date. Call it once.
+clock() {
+  local gnu
+  if date -d @0 +%s >/dev/null 2>&1; then gnu=$(command -v date); else gnu=$(command -v gdate); fi
+  mkdir -p "$ROOT/bin"
+  # shellcheck disable=SC2016  # $* and $@ are the fake date's own, expanded when it runs
+  printf '#!/bin/sh\nif [ "$*" = +%%s ]; then echo %s; else exec "%s" "$@"; fi\n' \
+    "$("$gnu" -d "2026-11-06T${1}Z" +%s)" "$gnu" > "$ROOT/bin/date"
+  chmod +x "$ROOT/bin/date"
+  PATH="$ROOT/bin:$PATH"
+  export CLAUDE_CODE_SESSION_ID=s1
 }
 
 # tool <version>: a small copy of the tool in tool/, a git repo that gets a

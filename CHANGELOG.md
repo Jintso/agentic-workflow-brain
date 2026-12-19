@@ -8,6 +8,17 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 2.9.2 — 2026-12-19
+
+### Fixed
+
+- `scripts/session-times.sh` keeps a `/wrap-up` together when it waits on a run or an agent and goes on in the turn the notification starts. Run again in that turn, the script took the first turn for an earlier `/wrap-up` and counted from the second: in one conversation, a handoff's updated **Time:** line measured eight seconds instead of 16 hours. Run in its own session, it now counts a running turn that a task notification or a peer's message started as part of the `/wrap-up` before it. A turn that a prompt started is still new work, even straight after a `/wrap-up`, and in another session's transcript the last turn keeps its own marks
+- `scripts/session-times.sh` no longer opens an old turn again after a compaction. The compaction's summary copies an earlier turn's start, so that turn ran on to the end, the time inside turns came out up to an hour too long, and a `/wrap-up` could be taken for the running turn
+
+### Upgrade
+
+- Nothing to do: the installer replaces the script
+
 ## 2.9.1 — 2026-12-16
 
 ### Fixed
