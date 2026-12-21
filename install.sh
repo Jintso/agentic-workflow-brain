@@ -8,7 +8,8 @@ set -euo pipefail
 #   ./install.sh                    # current directory
 #
 # Copies:
-#   .claude/commands/*.md   → <brain>/.claude/commands/   always overwritten (these are the tool)
+#   .claude/commands/*.md   → <brain>/.claude/commands/   always overwritten (these are the tool);
+#                             one the tool no longer ships is removed, unless you changed it
 #   scripts/*.sh            → <brain>/scripts/            always overwritten
 #   templates/*.md          → <brain>/templates/          if missing, else merged (below)
 #   templates/CLAUDE.md     → <brain>/CLAUDE.md           if missing, else merged (below)
@@ -49,6 +50,18 @@ else
 fi
 echo ""
 
+# What the recorded version shipped, from its tag in this clone: the base of the
+# templates' merge, and what a retired command is compared with. Without the tag
+# there is nothing to compare with.
+BASE=""
+if [ -n "$PREVIOUS" ] && git -C "$SCRIPT_DIR" rev-parse -q --verify "refs/tags/v$PREVIOUS" >/dev/null 2>&1; then
+    BASE="v$PREVIOUS"
+fi
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+: > "$WORK/merged"
+: > "$WORK/conflicts"
+
 # Commands
 COMMANDS_DIR="$BRAIN_DIR/.claude/commands"
 mkdir -p "$COMMANDS_DIR"
@@ -58,6 +71,24 @@ for cmd_file in "$SCRIPT_DIR"/.claude/commands/*.md; do
     cp "$cmd_file" "$COMMANDS_DIR/"
     echo "  ✅ /$(basename "$cmd_file" .md)"
     INSTALLED=$((INSTALLED + 1))
+done
+
+# Commands an earlier version installed and this one no longer ships. The brain's
+# copy goes only when it is the one its version shipped, so a command of your own
+# by that name stays.
+for name in migrate sprint; do
+    old="$COMMANDS_DIR/$name.md"
+    if [ ! -f "$old" ] || [ -f "$SCRIPT_DIR/.claude/commands/$name.md" ]; then continue; fi
+    if [ -z "$BASE" ]; then
+        echo "  ⚠️  /$name (no longer shipped; kept, as nothing shows whether it is your own. If it isn't, delete it)"
+    elif ! git -C "$SCRIPT_DIR" show "$BASE:.claude/commands/$name.md" > "$WORK/old" 2>/dev/null; then
+        continue  # the brain's version didn't ship it either: it is your own
+    elif cmp -s "$WORK/old" "$old"; then
+        rm "$old"
+        echo "  🗑  /$name (no longer shipped, removed)"
+    else
+        echo "  ⚠️  /$name (no longer shipped; kept, since you changed it. Delete it if you don't use it)"
+    fi
 done
 
 # Scripts
@@ -71,16 +102,7 @@ for script_file in "$SCRIPT_DIR"/scripts/*.sh; do
 done
 
 # Templates and CLAUDE.md hold the user's own text: one the brain has is kept, and
-# the template's changes since the recorded version are merged into it. The base
-# is that version's tag in this clone; without it, nothing can be merged.
-BASE=""
-if [ -n "$PREVIOUS" ] && git -C "$SCRIPT_DIR" rev-parse -q --verify "refs/tags/v$PREVIOUS" >/dev/null 2>&1; then
-    BASE="v$PREVIOUS"
-fi
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
-: > "$WORK/merged"
-: > "$WORK/conflicts"
+# the template's changes since the recorded version are merged into it.
 KEPT=0  # a kept file differs from the shipped one, with no base to merge them
 
 keep() {  # $1 the shipped template, $2 its path in the tool, $3 the brain's copy, relative to the brain
@@ -196,7 +218,6 @@ echo "Next steps:"
 echo "  cd $BRAIN_DIR"
 echo "  claude"
 echo "  /init-brain          # new brain"
-echo "  /migrate <old-vault> # or import an obsidian-brain vault"
 echo ""
 if [ ! -d "$BRAIN_DIR/.git" ]; then
     echo "Tip: version the brain with git so every session's changes are tracked:"

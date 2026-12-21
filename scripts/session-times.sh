@@ -108,7 +108,7 @@ fi
 # Write created, with its folder, C closes a turn (turn_duration, with durationMs), R
 # is any other. H flags its turn too, unless the turn created two handoffs in one
 # folder: /wrap-up writes one per product and one for the brain, so that is a copy,
-# such as /migrate's. A handoff written by a shell command (cat >) leaves no H. Left
+# such as an import's. A handoff written by a shell command (cat >) leaves no H. Left
 # out are the file-history snapshots, as for End, and the queue-operations a prompt
 # writes as it is queued: for a headless prompt that is just before its own turn
 # starts. A compaction's summary is an R: it copies the turnOrigin, turnIndex and

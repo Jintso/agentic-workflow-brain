@@ -69,7 +69,7 @@ Never guess silently between two products.
 - `BRAIN-INDEX.md`: the entry point, one line per top folder and per product. Read it at the start of every session.
 - `products/README.md`: one row per product with its status, phase, last session and code location. Read it to resolve a product.
 - `products/<slug>/README.md`: the product's map: what it is, where its code lives, its current status and next steps, and a link to every file in its folder. Read it first for any work on the product.
-- `company/README.md`: the vision, the values in `company/Values.md`, cross-product sprints, and the brain's own handoffs, of sessions that changed the brain itself rather than a product. Read it when a decision weighs the values or spans products.
+- `company/README.md`: the vision, the values in `company/Values.md`, and the brain's own handoffs, of sessions that changed the brain itself rather than a product. Read it when a decision weighs the values or spans products.
 - `templates/README.md`: the handoff, ADR and feature-spec templates. Create those files from them.
 - `scripts/`: `check-links.sh` (the link graph), `check-claude-md.sh` (the paths each `CLAUDE.md` names), `session-times.sh` (a session's measured times), `user-words.sh` (what the user said in a session, word for word). `/sync` runs the first two.
 
@@ -86,7 +86,7 @@ products/<slug>/
   features/                  Feature specs
   engineering/               Architecture, tech stack, conventions, plans, adr/
   operations/                Environments, CI/CD, monitoring
-  handoffs/                  handoff-NNN.md session records, sprint plans
+  handoffs/                  handoff-NNN.md session records
   assets/                    Non-markdown files (optional)
 ```
 
@@ -147,7 +147,7 @@ CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude --add-dir /path/to/brain
 
 A code repo's hooks, permission rules and `CLAUDE.md` load only when it is the working directory. The brain's slash commands load from an attached directory, and this file loads from one only when the environment variable is set; it then also reaches every subagent the session starts. A product whose main session delegates to subagents can leave the variable off: the brain's commands read this file themselves when it isn't loaded.
 
-**Portfolio work: start in the brain.** `/status all`, `/sprint all`, `/sync`, `/add-product`, `/migrate` and `/init-brain` need no code repo.
+**Portfolio work: start in the brain.** `/status all`, `/sync`, `/add-product` and `/init-brain` need no code repo.
 
 A code repo should carry a short *Brain* section naming the brain root and the product slug, so a session finds the brain even when this file is not loaded. The section holds local paths, so it goes into `CLAUDE.local.md` with an entry in `.gitignore` whenever a clone of the repo lives where the brain is not: a public repo, a clone on another machine, an agent's clone. Only a private repo used on this one machine gets it in `CLAUDE.md`. `/add-product` offers to add it.
 
@@ -170,7 +170,7 @@ The values in `company/Values.md` guide decisions in every product. Product-spec
   - Or a recorded timestamp: the session transcript, a commit, a forge event, a log line.
   - A session's times come from `scripts/session-times.sh`, which reads its transcript. `/wrap-up` copies its `Handoff:` line.
   - A duration is the difference between two such times. A time nobody stamped is written `not recorded`, never guessed.
-  - Forecasts stay forecasts: a step's *Effort* size and `/sprint`'s capacity are plans, not records.
+  - Forecasts stay forecasts: a step's *Effort* size is a plan, not a record.
 - **A `CLAUDE.md` is a map.** This one and every code repo's:
   - **Sections:** each opens with a few lines on what it covers.
   - **Inline:** only the rules that hold on every action, and the *Compact Instructions*, since a compaction sees only what is in context.

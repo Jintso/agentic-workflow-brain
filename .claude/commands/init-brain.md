@@ -4,7 +4,10 @@ You are initialising a brain at the brain root (see below), normally the current
 
 This command creates the shared, organisation-level part of the brain and then adds the first product.
 
-**Before starting:** if `BRAIN-INDEX.md` already exists at the brain root, stop. Tell the user the brain already exists and point them to `/add-product` (new product), `/migrate` (import an old vault) or `/status`.
+**Before starting:** if `BRAIN-INDEX.md` already exists at the brain root, stop.
+
+- **With a `products/` folder beside it,** the brain exists. Point the user to `/add-product` (new product) or `/status`.
+- **Without one,** it is a vault of the old single-product version, 1.0.0. A brain does not work on top of one, and nothing imports it: tell the user to run the installer on a new directory and `/init-brain` there.
 
 ## Brain Root
 

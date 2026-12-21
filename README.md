@@ -4,7 +4,7 @@ Persistent, multi-product project memory for Claude Code. A brain is a folder of
 
 ## What This Is
 
-Ten **Claude Code slash commands** plus a folder convention. Together they give Claude a structured long-term memory for an organisation and every product it builds.
+Eight **Claude Code slash commands** plus a folder convention. Together they give Claude a structured long-term memory for an organisation and every product it builds.
 
 - **One brain, many products.** Shared context (vision, values) lives once. Each product gets a self-contained folder with its own roadmap, architecture, decisions and session history.
 - **Continuity through handoffs.** Every session ends with a handoff document. Every session starts by reading the latest one.
@@ -21,10 +21,8 @@ Ten **Claude Code slash commands** plus a folder convention. Together they give 
 | `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan and the specs, scope and priorities that name its finished steps, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. It names the code repos' unpushed commits and asks before committing or pushing them. Run again later in the same session, it writes a new handoff for the work since. |
 | `/status [product\|all]` | Portfolio dashboard across products, or a deep dive on one. |
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
-| `/sprint [product\|all]` | Plans a week of work with daily themes and effort estimates. |
 | `/feature [product] <name>` | Full feature lifecycle: spec, plan, implement, update brain. |
 | `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, compares the plans with the handoffs, specs and scope, repairs what is mechanical and asks before changing content. |
-| `/migrate <path>` | Imports a vault made with the original single-product layout. |
 
 Commands that act on one product pick it from the argument, from the conversation so far, from the working directory when it is a product's code location, or automatically when only one exists. Otherwise they list the products and ask.
 
@@ -45,13 +43,13 @@ cd agentic-workflow-brain
 
 This copies into the brain directory:
 
-- 10 slash commands → `.claude/commands/`
+- 8 slash commands → `.claude/commands/`
 - Templates → `templates/`, those you don't have yet
 - Four scripts → `scripts/`: the link checker, the `CLAUDE.md` path check, the session clock, and the user's words
 - `CLAUDE.md`, if none exists
 - The version it installed → `.claude/brain-version`
 
-Re-running the installer upgrades the commands and scripts, and merges what the templates changed into your templates and `CLAUDE.md`, keeping your own text.
+Re-running the installer upgrades the commands and scripts, removes a command the tool no longer ships unless you changed it, and merges what the templates changed into your templates and `CLAUDE.md`, keeping your own text.
 
 ### Versions
 
@@ -119,7 +117,7 @@ The commands find the brain on their own: every brain path is relative to the **
 
 **A spec kept elsewhere.** A product may start as a document: a spec on a wiki, a design note, a page on a server in your network. `/add-product` asks for one even when there is code, reads it before the interview, and drafts its answers from it. Its open points become findings, and personal data in it, such as names and amounts, stays out of the brain. Then it asks where the requirements live from now on. Usually the brain takes over: each section is carried into the product folder, with a table of where it went, and the document is frozen with a note pointing to the brain. If people or an agent work from the document, it keeps leading and the brain holds the plan and the decisions.
 
-**Portfolio work: start in the brain.** `/status all`, `/sprint all`, `/sync`, `/add-product`, `/migrate` and `/init-brain` need no code repo:
+**Portfolio work: start in the brain.** `/status all`, `/sync`, `/add-product` and `/init-brain` need no code repo:
 
 ```bash
 cd ~/brain
@@ -177,7 +175,7 @@ products/
     features/                 One spec per feature
     engineering/              Architecture, tech stack, conventions, plans, adr/
     operations/               Environments, CI/CD, monitoring
-    handoffs/                 handoff-001.md, handoff-002.md, sprint plans
+    handoffs/                 handoff-001.md, handoff-002.md
     assets/                   Images, PDFs, reference files (optional)
   another-product/
     ...
@@ -216,24 +214,11 @@ scripts/check-claude-md.sh        # from the brain root
 
 It reads the files Claude Code loads as project memory (`CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`) in the brain and at every product's code location (the *Code* column of `products/README.md`), and reports each path in backticks that no longer exists, so a pointer doesn't outlive the file it points to. It also reports a symlinked file whose target is gone, a code location with none of the files, and one that isn't on this machine. A repo kept on one other machine only is written `` `path` on `host` `` in the *Code* column, and is checked on that machine alone. Home and absolute paths are checked only in `CLAUDE.local.md`, the one file that holds paths on this machine, such as the brain root. Placeholders, commands, URLs, examples (after "for example" or "e.g." on their line) and git-ignored paths are skipped. `/sync` runs it.
 
-## Migrating From obsidian-brain, 1.0.0
+## Coming From obsidian-brain, 1.0.0
 
-If you have a vault from the original single-product version, 1.0.0 (numbered `00_Company/` folders, wikilinks), install this into a new directory and run:
+A brain with several products does not work on top of a vault from the original single-product version, 1.0.0 (numbered `00_Company/` folders, wikilinks), and there is no import. Install into a new directory, never into the old vault, and start with `/init-brain` and `/add-product`.
 
-```
-/migrate /path/to/old-vault
-```
-
-It copies the vault into `products/<slug>/`, renames folder indexes to `README.md`, converts every wikilink to a relative link, and registers the product. The old `00_Company/` vision and values become the product's own `Vision.md` and `Values.md`. The source vault is never modified.
-
-A legacy vault usually sits inside the product's code repository, with `CLAUDE.md` and `.claude/commands` at the repository root symlinked into it. `/migrate` finds those and, after asking, moves the repository onto the brain:
-
-- `CLAUDE.md` becomes a real file that keeps the project's own rules. The pointer to the brain goes into it, or into `CLAUDE.local.md` when the repo is public or cloned elsewhere
-- product-specific slash commands move into the repository's own `.claude/commands/`
-- hooks and permission rules stay where they are, since they load when a session starts in the repository
-- per-project memory that mentions the old vault is updated
-
-Nothing in the code repository is committed for you.
+The old vault usually sits inside the product's code repository, with `CLAUDE.md` and `.claude/commands` at the repository root symlinked into it. Those links keep loading the old rules, and the old commands hide the new ones. `/add-product` points them out and offers to replace them, keeping the project's own rules and commands. It leaves the vault as it is, and can read its files as documents about the product.
 
 ## Customization
 

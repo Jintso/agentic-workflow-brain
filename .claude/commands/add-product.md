@@ -48,7 +48,7 @@ If the clone is behind, or holds uncommitted or unpushed work, say so and ask ho
 5. **Operations.** CI configuration, container files, deployment scripts.
 6. **Claude Code entry points.** List the repository root and its `.claude/` folder with `ls -la`. A listing of regular files hides symlinks. Note `CLAUDE.md`, `CLAUDE.local.md`, commands, skills and settings files, and where each symlink points. Project rules in `CLAUDE.md` are a source for `engineering/Conventions.md`. If they say when the checkout is pulled, for example never at a session's start because an editor holds it open or the repo's agents move it themselves, note it for the README's `**Code pull:**` line (Phase 2, item 1).
 
-   Compare the names of the repo's commands and skills with the brain's ten commands. Both sets load in a session started in the repo. With the same name, the repo's copy runs and hides the brain's: say which. With names that nearly collide or jobs that overlap (`/wrapup` and `/wrap-up`, `/pickup` and `/resume`), the user must know which to run and in which order. Record both cases in `engineering/Conventions.md`, and settle the order with the user (see *When the Repo Leads* in Phase 2).
+   Compare the names of the repo's commands and skills with the brain's commands. Both sets load in a session started in the repo. With the same name, the repo's copy runs and hides the brain's: say which. With names that nearly collide or jobs that overlap (`/wrapup` and `/wrap-up`, `/pickup` and `/resume`), the user must know which to run and in which order. Record both cases in `engineering/Conventions.md`, and settle the order with the user (see *When the Repo Leads* in Phase 2).
 7. **Work tracked in the repo.** A repo may already track its own work: `TODO.md`, `HANDOFF.md`, `ROADMAP.md`, a `plans/` or `docs/handoff/` folder, issues on the forge, and commands or skills that write them. For each, note what it holds, when it last changed (`git log -1 -- <path>`), and who reads it: people, a CI job, an agent working in another clone, a session on a machine without this brain. A record that something outside this machine reads is a reason for the repo to keep leading (question 8).
 8. **Per-project memory.** Claude Code keeps memory per working directory under `~/.claude/projects/`, in a folder named after the code location with every `/` replaced by `-`, the leading one included: `/home/me/code/app` → `~/.claude/projects/-home-me-code-app/memory/`. If the session is not allowed to read that folder, say so in the summary and give the user the path to check. Sort every entry:
    - **A fact about this project:** a source for the brain. Check it against the code like the docs (item 2).
@@ -57,7 +57,7 @@ If the clone is behind, or holds uncommitted or unpushed work, say so and ask ho
    - **About another product, or the whole machine:** not copied into this product's folder. Name it in the summary: it belongs to that product, or to `company/`.
    - **Access to a machine or a service:** not copied (see above). Note that it exists.
 
-**A legacy vault is a case for `/migrate`.** If the repository holds a vault in the original layout (a `BRAIN-INDEX.md` with no `products/` beside it, numbered folders such as `00_Company/`), or if its `CLAUDE.md` or `.claude/commands` is a symlink into one, say so and point the user to `/migrate <path to the vault>`, which imports the vault and moves the repository onto this brain. Continue here only if the user wants a fresh product folder anyway.
+**A vault of the old single-product version is not a brain.** It has a `BRAIN-INDEX.md` with no `products/` beside it, and numbered folders such as `00_Company/`. This brain does not work on top of one, and nothing imports it. If the repository holds one, say so, leave it as it is, and read its files as documents about the product (*Read the Documents*). If the repository's `CLAUDE.md` or `.claude/commands` is a symlink into the vault, sessions started there load the old rules, and the old commands hide this brain's: name each link, and offer in Phase 3, step 4, to put a real file or folder in its place that keeps the project's own rules and commands, without the old brain's.
 
 ### Read the Documents
 
@@ -262,7 +262,7 @@ If the answer to question 9 is that the document leads, it stays the requirement
 
    **Ask before editing the code repo**, and say which files change. Then:
 
-   - Check the file with `ls -la` first. If it is a symlink, do not write through it: say where it points and ask.
+   - Check the file with `ls -la` first. If it is a symlink, do not write through it: say where it points and ask. To replace a link, remove the link itself (`rm path`, no trailing slash), then create the real file: writing through it changes the file it points to.
    - If the file exists, append the section and leave the rest as it is. If not, create it. A new `CLAUDE.local.md` starts with a line saying that it holds paths on this machine and is not committed.
    - For `CLAUDE.local.md`, add the line `CLAUDE.local.md` to the repo's `.gitignore`, unless `git check-ignore CLAUDE.local.md` shows it is ignored already.
    - Do not commit. Tell the user what is left to commit.

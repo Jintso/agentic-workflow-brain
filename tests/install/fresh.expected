@@ -22,7 +22,6 @@ Next steps:
   cd @ROOT@/brain
   claude
   /init-brain          # new brain
-  /migrate <old-vault> # or import an obsidian-brain vault
 
 Tip: version the brain with git so every session's changes are tracked:
   git -C "@ROOT@/brain" init
