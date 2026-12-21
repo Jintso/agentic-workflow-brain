@@ -21,69 +21,7 @@ Read `products/<slug>/MVP-Scope.md`, `Feature-Priorities.md`, `User-Stories.md`,
 
 If `products/<slug>/features/README.md` says specs are written in the repo, say where and with which command, and ask before writing a spec here. A spec belongs here only when it concerns the brain.
 
-Create `products/<slug>/features/Feature-[Name].md` from `templates/Feature-Spec-Template.md`:
-
-```markdown
-> Part of [Features](README.md)
-
-# Feature: [Name]
-
-**Status:** planning | in_progress | completed
-**Priority:** critical | high | medium | low
-**Effort:** S | M | L | XL
-**Added:** [today's date]
-
-## Summary
-[2-3 sentences: what it does, why it matters, who it's for]
-
-## User Stories
-- As a [user type], I want to [action] so that [benefit]
-
-## Requirements
-### Must Have
-- [Requirement]
-
-### Nice to Have
-- [Requirement]
-
-### Out of Scope
-- [Explicitly excluded items]
-
-## Technical Approach
-- **Architecture impact:** [How this fits into [Architecture](../engineering/Architecture.md)]
-- **Key components:** [What needs to be built]
-- **Data model changes:** [If any]
-- **API changes:** [If any]
-- **Dependencies:** [External libraries, services]
-
-## UI/UX Notes
-- [Interaction patterns, key screens or flows]
-
-## Implementation Tasks
-
-### Task 1: [Name] (S/M/L)
-- Files: [code files, in backticks]
-- What: [concrete description]
-- [ ] Done when: [acceptance criteria]
-
-### Task 2: [Name] (S/M/L)
-[...]
-
-Dependency graph:
-```
-Task 1 ──→ Task 3
-Task 2 (independent)
-```
-
-## Testing Strategy
-- [Unit tests, integration tests, manual verification steps]
-
-## Related
-- [Architecture](../engineering/Architecture.md)
-- [Tech Stack](../engineering/Tech-Stack.md)
-- [Feature Priorities](../Feature-Priorities.md)
-- [User Stories](../User-Stories.md)
-```
+Create `products/<slug>/features/Feature-[Name].md` from `templates/Feature-Spec-Template.md`. The template is the layout: read it, fill in its sections with real content, and leave out a section the feature has no use for. Write each task so that a session that has not seen this conversation can do it: the files, what to do, and how to tell it is done.
 
 ## Phase 2: Integrate With the Execution Plan
 
