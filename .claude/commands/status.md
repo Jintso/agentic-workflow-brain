@@ -16,7 +16,7 @@ Every brain path in this command (`BRAIN-INDEX.md`, `products/...`, `templates/.
 
 **Portfolio:** `BRAIN-INDEX.md`, `products/README.md`, and for each product its `README.md`, `Execution-Plan.md` and latest handoff. Run `scripts/check-links.sh`.
 
-**Product:** that product's `README.md`, `Execution-Plan.md`, every file in `handoffs/`, the product-level docs (`MVP-Scope.md`, `Feature-Priorities.md`, `User-Stories.md`), and the folder READMEs (`features/`, `engineering/`, `operations/`, `handoffs/`).
+**Product:** that product's `README.md`, `Execution-Plan.md`, the last five handoffs in `handoffs/`, the product-level docs (`MVP-Scope.md`, `Feature-Priorities.md`, `User-Stories.md`), and the folder READMEs (`features/`, `engineering/`, `operations/`, `handoffs/`). The numbers of files and of sessions come from listing the folders.
 
 ## Portfolio Dashboard
 
@@ -103,7 +103,6 @@ Last 5 handoffs:
 | [N] | [date] | [summary] | [list] |
 
 **Total sessions:** [count]
-**Average session output:** [steps completed per session]
 
 ---
 
