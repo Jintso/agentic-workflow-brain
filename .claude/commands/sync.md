@@ -68,7 +68,7 @@ A file in a code repo changes only after the user agrees, so list those fixes an
 - Each folder `README.md` links every file in its folder.
 - *Current Status* in the product README matches the execution plan (phase) and the latest handoff (last updated).
 - No links from this product's folder into another product's folder. Propose moving shared material to `company/`.
-- A `Plan-*.md` in `engineering/` whose parent line points at `../Execution-Plan.md`, as `/plan` wrote it before 2.8.0: point it at `README.md`, the folder's index that lists it.
+- A `Plan-*.md` in `engineering/` whose parent line points at `../Execution-Plan.md`: point it at `README.md`, the folder's index that lists it.
 
 **Fix:** update indexes, parent lines and status lines directly.
 

@@ -50,7 +50,7 @@ If the clone is behind, or holds uncommitted or unpushed work, say so and ask ho
 
    Compare the names of the repo's commands and skills with the brain's commands. Both sets load in a session started in the repo. With the same name, the repo's copy runs and hides the brain's: say which. With names that nearly collide or jobs that overlap (`/wrapup` and `/wrap-up`, `/pickup` and `/resume`), the user must know which to run and in which order. Record both cases in `engineering/Conventions.md`, and settle the order with the user (see *When the Repo Leads* in Phase 2).
 7. **Work tracked in the repo.** A repo may already track its own work: `TODO.md`, `HANDOFF.md`, `ROADMAP.md`, a `plans/` or `docs/handoff/` folder, issues on the forge, and commands or skills that write them. For each, note what it holds, when it last changed (`git log -1 -- <path>`), and who reads it: people, a CI job, an agent working in another clone, a session on a machine without this brain. A record that something outside this machine reads is a reason for the repo to keep leading (question 8).
-8. **Per-project memory.** Claude Code keeps memory per working directory under `~/.claude/projects/`, in a folder named after the code location with every `/` replaced by `-`, the leading one included: `/home/me/code/app` → `~/.claude/projects/-home-me-code-app/memory/`. If the session is not allowed to read that folder, say so in the summary and give the user the path to check. Sort every entry:
+8. **Per-project memory.** Claude Code keeps memory per working directory under `~/.claude/projects/`, in a folder named after the code location with every character that isn't a letter or a digit replaced by `-`, the leading `/` included: `/home/me/code/my_app.rs` → `~/.claude/projects/-home-me-code-my-app-rs/memory/`. If the session is not allowed to read that folder, say so in the summary and give the user the path to check. Sort every entry:
    - **A fact about this project:** a source for the brain. Check it against the code like the docs (item 2).
    - **Open work:** treat it like the repo's tracking files (item 7). It is still open only if the code and the log do not show it done.
    - **No longer true:** list it for the user with a proposed edit (Phase 3, step 6).
@@ -72,7 +72,7 @@ Read only. No document changes in this phase, wherever it lives.
 
 ### The Interview
 
-Ask **one at a time**, conversationally. If the product name was already given (for example by `/init-brain`), skip question 1.
+Ask **one at a time**. If the product name was already given (for example by `/init-brain`), skip question 1.
 
 1. **What are you building?** Product name and a one-sentence description.
 2. **Who is it for?** Target users.

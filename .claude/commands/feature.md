@@ -64,7 +64,7 @@ Create `products/<slug>/features/Feature-[Name].md` from `templates/Feature-Spec
 ### Task 1: [Name] (S/M/L)
 - Files: [code files, in backticks]
 - What: [concrete description]
-- Done when: [acceptance criteria]
+- [ ] Done when: [acceptance criteria]
 
 ### Task 2: [Name] (S/M/L)
 [...]

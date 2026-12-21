@@ -15,7 +15,7 @@ The brain does not exist yet, so the **brain root** is the directory the install
 
 ## Phase 1: Organisation Interview
 
-Ask these **one at a time**, waiting for each answer. Be conversational, not robotic.
+Ask these **one at a time**, waiting for each answer.
 
 1. **What should this brain be called?** A company, studio, team or personal name. "Just me" is fine.
 2. **In one sentence, what does this organisation build, and why?**
