@@ -4,9 +4,30 @@ What each release changed, newest first. A release that asks something of you wh
 
 Versions are `major.minor.patch`:
 
-- **major:** an existing brain needs more than a merge, such as a new layout that `/migrate` moves it to
+- **major:** an existing brain needs more than a merge, or loses a command
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
+
+## 3.0.0 — 2026-12-21
+
+### Removed
+
+- `/sprint`, which planned a week of work, and `/migrate`, which imported a vault of the single-product version, 1.0.0. The installer removes both from your brain on an upgrade. A copy you changed stays, and it says so
+- With `/migrate` goes the way from 1.0.0: a brain with several products does not work on top of an old vault, and nothing imports one. `/init-brain` stops on an old vault and says so, `/add-product` can read its files as documents about the product, and the README's *Coming From obsidian-brain, 1.0.0* says how to start
+
+### Changed
+
+- `/feature` gives each task of a spec a checkbox. It and `/wrap-up` tick a spec's tasks, and its tasks had nothing to tick
+- `templates/CLAUDE.md`, *The Brain in Git*, names the one exception to stopping when two machines diverge: `/wrap-up` rebases when its push is refused, as it has since 2.0.0, and stops on a conflict. The mentions of `/sprint` and `/migrate` are gone
+
+### Fixed
+
+- `/add-product` looks for a project's memory in the right folder when the path holds a dot, an underscore or another character that isn't a letter or a digit. Claude Code replaces each of them with `-`, not only `/`
+
+### Upgrade
+
+- Nothing to do unless the installer reports a conflict in your `CLAUDE.md`. The last release with either command is 2.10.0: to import a 1.0.0 vault, `git checkout v2.10.0` and follow its README before you upgrade
+- Sprint plans that `/sprint` wrote stay where they are
 
 ## 2.10.0 — 2026-12-21
 
@@ -191,7 +212,7 @@ The multi-product brain, rebuilt from 1.0.0 on 2026-09-25 and released for the f
 
 ### Upgrade
 
-- **From 1.0.0:** install into a new directory and run `/migrate /path/to/old-vault`, as the README's *Migrating From obsidian-brain, 1.0.0* says
+- **From 1.0.0:** install into a new directory and run `/migrate /path/to/old-vault`, as this release's README says in *Migrating From obsidian-brain, 1.0.0*. 3.0.0 removed `/migrate`
 - **From an install made between 2026-09-25 and this release:** your brain has no `.claude/brain-version`, so the installer can't tell which templates you have. Merge the changes after your install date from *Installed Before 2.0.0?* below
 
 ## Installed Before 2.0.0?
