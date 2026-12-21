@@ -34,7 +34,7 @@ A brain kept in a git repository with a remote can be shared by several machines
 
 - `/resume` pulls. A command that writes the brain commits the files it wrote when it finishes. Only `/wrap-up` pushes, once at the end of the session, after committing what is left, such as edits made by hand. Push sooner only when the user asks.
 - Commit only this session's files: another session may have the brain open.
-- Pull with `--ff-only` and never force-push. If two machines diverge, stop and ask.
+- Pull with `--ff-only` and never force-push. If two machines diverge, stop and ask. One exception: when `/wrap-up`'s push is refused, it rebases and pushes again, and stops on a conflict.
 - No credentials in the brain, even in a private repository.
 
 ## Compact Instructions
