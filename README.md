@@ -18,12 +18,12 @@ Ten **Claude Code slash commands** plus a folder convention. Together they give 
 | `/init-brain` | Interactive wizard. Creates the shared structure and the first product. |
 | `/add-product` | Reads the product's code and any spec kept elsewhere, checks the docs against the code, interviews you about the rest, and generates its self-contained folder. |
 | `/resume [product]` | Pulls the brain and the product's code if they are in git, loads context, shows progress, recommends what to work on. `/resume brain` picks up the last session that changed the brain itself. |
-| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. It names the code repos' unpushed commits and asks before committing or pushing them. Run again later in the same session, it writes a new handoff for the work since. |
+| `/wrap-up` | Captures session work, writes a handoff with the session's measured times (the brain's own in `company/handoffs/` when the session changed the brain itself), updates the execution plan and the specs, scope and priorities that name its finished steps, replaces the product's status, then commits what is left and pushes the brain. The only command that pushes. It names the code repos' unpushed commits and asks before committing or pushing them. Run again later in the same session, it writes a new handoff for the work since. |
 | `/status [product\|all]` | Portfolio dashboard across products, or a deep dive on one. |
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
 | `/sprint [product\|all]` | Plans a week of work with daily themes and effort estimates. |
 | `/feature [product] <name>` | Full feature lifecycle: spec, plan, implement, update brain. |
-| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, repairs what is mechanical and asks before changing content. |
+| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, compares the plans with the handoffs, specs and scope, repairs what is mechanical and asks before changing content. |
 | `/migrate <path>` | Imports a vault made with the original single-product layout. |
 
 Commands that act on one product pick it from the argument, from the conversation so far, from the working directory when it is a product's code location, or automatically when only one exists. Otherwise they list the products and ask.

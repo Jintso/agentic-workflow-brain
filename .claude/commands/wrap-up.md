@@ -28,6 +28,14 @@ Review this conversation. If it ran `/wrap-up` before, this run covers only the 
 - When a phase's last step completes, move the whole phase to `Execution-Plan-Archive.md` and leave its one-line entry (`CLAUDE.md`, *Execution Plan Format*). A product without the archive gets one as `/add-product` Phase 2 creates it, listed under *Quick Links*
 - Don't add a paragraph about the session: the handoff is its record
 
+### What names a finished step
+A step, phase or milestone that started, closed or was dropped in this session is named outside the plan too. Search `features/`, `MVP-Scope.md` and `Feature-Priorities.md` for the step's number and the phase's name, and bring what you find level with the plan:
+- **Its spec in `features/`.** A step belongs to a spec when its `**Spec:**` line links it, or when a task in the spec names the step. Check off the spec's tasks the step finished. Set the spec's **Status:** to `in_progress` once a step of it has started, and to `completed` once all its steps are `completed` and no task is open. A task that still waits, for the user's check for example, keeps it `in_progress`.
+- **`MVP-Scope.md`.** A milestone that was reached says so, with its date, and is no longer called the next one. The next one is the one *Current Status* names, or none is chosen.
+- **`Feature-Priorities.md`.** The item says it is done, with its step, and nothing there calls it left.
+
+Only what this session changed: `/sync` looks for older leftovers.
+
 ### Department files
 Update whatever the session made outdated:
 - Architecture decisions → `engineering/Architecture.md`, plus a new ADR in `engineering/adr/` (from `templates/ADR-Template.md`, listed in `engineering/adr/README.md`)
