@@ -8,6 +8,17 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 2.10.0 — 2026-12-21
+
+### Changed
+
+- `/wrap-up` brings level what names a finished step outside the plan: the step's spec in `features/`, with its tasks and its status, `MVP-Scope.md` when a milestone is reached or the next one is chosen, and the item in `Feature-Priorities.md`. Most steps don't link their spec, so it looks from both sides, the step's `**Spec:**` line and the spec's tasks. Before, it updated a spec only for a new or rescoped feature, and the next milestone only in the product's README: on a brain of seven products, nine specs of one product still called finished work `planning` or `in_progress`, and four products' `MVP-Scope.md` was a milestone behind
+- `/sync` compares the specs, `MVP-Scope.md` and `Feature-Priorities.md` with the plan and its archive, which it didn't before. It lists what it finds with a proposed fix and the step that settles it, and asks, since all of it is content. It reads the archived step before it asks you whether something was done or checked
+
+### Upgrade
+
+- Nothing to merge by hand: this release changes no template. The next `/sync` lists the specs and milestones your brain has left behind
+
 ## 2.9.2 — 2026-12-19
 
 ### Fixed
