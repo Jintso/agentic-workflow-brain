@@ -17,7 +17,9 @@ Versions are `major.minor.patch`:
 
 ### Changed
 
-- `/feature` gives each task of a spec a checkbox. It and `/wrap-up` tick a spec's tasks, and its tasks had nothing to tick
+- `/feature` builds a spec from `templates/Feature-Spec-Template.md` and no longer shows a layout of its own, so your brain's template decides. The template takes over what only the command had: the dependencies, the UI/UX notes, and tasks with their files, what to do and when they are done
+- Each task of a spec has a checkbox. `/feature` and `/wrap-up` tick a spec's tasks, and the command's layout gave them nothing to tick
+- `/status` reads a product's last five handoffs, the ones its dashboard shows, instead of all of them. The average of steps per session is gone
 - `templates/CLAUDE.md`, *The Brain in Git*, names the one exception to stopping when two machines diverge: `/wrap-up` rebases when its push is refused, as it has since 2.0.0, and stops on a conflict. The mentions of `/sprint` and `/migrate` are gone
 
 ### Fixed
@@ -26,7 +28,7 @@ Versions are `major.minor.patch`:
 
 ### Upgrade
 
-- Nothing to do unless the installer reports a conflict in your `CLAUDE.md`. The last release with either command is 2.10.0: to import a 1.0.0 vault, `git checkout v2.10.0` and follow its README before you upgrade
+- Nothing to do unless the installer reports a conflict in your `CLAUDE.md` or your feature spec template. The last release with either command is 2.10.0: to import a 1.0.0 vault, `git checkout v2.10.0` and follow its README before you upgrade
 - Sprint plans that `/sprint` wrote stay where they are
 
 ## 2.10.0 — 2026-12-21
