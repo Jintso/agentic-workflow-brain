@@ -1,0 +1,31 @@
+🧠 Agentic Workflow Brain — Installer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Brain:   @ROOT@/brain
+Version: 3.0.0, over 2.10.1
+
+Slash commands:
+  ✅ /resume
+  🗑  /migrate (no longer shipped, removed)
+  🗑  /sprint (no longer shipped, removed)
+
+Scripts:
+  ✅ scripts/check-links.sh
+
+Templates:
+  ⏭  templates/Handoff-Template.md (exists, kept)
+
+  ⏭  CLAUDE.md (exists, kept)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ Done. 1 commands installed, version 3.0.0 recorded in .claude/brain-version.
+
+Next steps:
+  cd @ROOT@/brain
+  claude
+  /init-brain          # new brain
+
+Tip: version the brain with git so every session's changes are tracked:
+  git -C "@ROOT@/brain" init
+exit 0
+resume.md

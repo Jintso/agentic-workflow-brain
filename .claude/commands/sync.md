@@ -28,7 +28,7 @@ A fix is mechanical when the brain's own files decide it, with no judgement abou
 
 Everything else is content, and changes only after the user agrees: list each with its file and line and a proposed fix, and ask. That covers any other wording (a count, a fact, a tense, a description), a checkbox, a feature spec's status, a link that isn't broken, a session paragraph to move to the archive, and a file to create or remove.
 
-Records never change: handoffs, ADRs, sprint files, and the phases already in `Execution-Plan-Archive.md`. A record that is wrong is reported, and the user decides, for example with a new ADR that supersedes the old one.
+Records never change: handoffs, ADRs, and the phases already in `Execution-Plan-Archive.md`. A record that is wrong is reported, and the user decides, for example with a new ADR that supersedes the old one.
 
 ## Step 1: Run the Link Checker
 
@@ -68,7 +68,7 @@ A file in a code repo changes only after the user agrees, so list those fixes an
 - Each folder `README.md` links every file in its folder.
 - *Current Status* in the product README matches the execution plan (phase) and the latest handoff (last updated).
 - No links from this product's folder into another product's folder. Propose moving shared material to `company/`.
-- A `Plan-*.md` in `engineering/` whose parent line points at `../Execution-Plan.md`, as `/plan` wrote it before 2.8.0: point it at `README.md`, the folder's index that lists it.
+- A `Plan-*.md` in `engineering/` whose parent line points at `../Execution-Plan.md`: point it at `README.md`, the folder's index that lists it.
 
 **Fix:** update indexes, parent lines and status lines directly.
 
@@ -135,7 +135,7 @@ Brain health: [Healthy / Needs Attention / Needs Repair]
 - **One run for the whole brain,** from the brain, after the product sessions have ended (*When and Where to Run It*). Leave another session's uncommitted files alone.
 - **Auto-fix mechanical issues** without asking, as *What It Changes Without Asking* lists them, and nothing more.
 - **Ask before changing content**: every other edit, a file created or removed, a link that isn't broken. Group the questions by product, each with its file, line and proposed fix.
-- **Never change a record:** handoffs, ADRs, sprint files, the archive's finished phases.
+- **Never change a record:** handoffs, ADRs, the archive's finished phases.
 - **Subagents read and report.** If the audit is split among subagents, this session makes every edit, by the same rules.
 - **Never delete files** without explicit confirmation.
 - **Report only issues**, not every file that is fine.
