@@ -8,6 +8,12 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.1.0 — 2026-12-22
+
+### Changed
+
+- `/sync` offers to send its findings to the product sessions that are open. Each session fixes its own product's files, which it knows best, and `/sync` checks the result. You confirm which session gets what before anything is sent. With no session open, or without Claude Code's tools for messaging sessions, `/sync` asks you about the findings as before
+
 ## 3.0.0 — 2026-12-21
 
 ### Removed

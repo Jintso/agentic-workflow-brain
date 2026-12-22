@@ -13,7 +13,7 @@ In a brain kept in git, commit the brain files this command wrote when it finish
 One run covers the whole brain: every product folder, and each product's code repo through the *Code* column of `products/README.md`. Run it once, from the brain, rather than in each product's session, and best after the day's product sessions have ended with `/wrap-up`. A session still at work has files it hasn't committed and status lines its own `/wrap-up` will replace, and a second `/sync` running beside this one edits the same files.
 
 - **Started in a product's code repo?** Say in one line that `/sync` checks every product, not only this one, and that it is best run from the brain once the other sessions have ended. Then go on.
-- **Another session's files.** Before the first fix, run `git -C <brain root> status --short`. A file with uncommitted changes this session didn't make belongs to another session, still open or ended without `/wrap-up`: don't edit it and don't stage it. Report what it would have fixed there.
+- **Another session's files.** Before the first fix, run `git -C <brain root> status --short`. A file with uncommitted changes this session didn't make belongs to another session, still open or ended without `/wrap-up`: don't edit it and don't stage it. Report what it would have fixed there; Step 4 can hand it to that session.
 - **A product still at work.** A commit to a product's folder after the commit of its latest handoff, and not this session's, comes from a command of a session that hasn't wrapped up yet, or never did. Its status lines aren't mechanical then: list them with the proposed fix and ask, rather than replacing them.
 - **Before committing,** run `git -C <brain root> status --short` again. If another session committed one of this run's files meanwhile, or a file now holds changes this run didn't make, leave it out of the commit and say so.
 
@@ -103,6 +103,27 @@ Files with fewer than three lines of real content, excluding the parent line and
 Handoffs are numbered sequentially per product with no gaps, and the latest one reflects the actual state. The same holds for the brain's own handoffs in `company/handoffs/`, each listed in `company/handoffs/README.md`, which `company/README.md` links.
 **Fix:** flag gaps. Never generate missing handoffs.
 
+## Step 4: Offer the Findings to the Open Sessions
+
+A product's own session knows its history, and can often settle a finding from it instead of asking the user. So when findings wait on the user and that product's session is open, the user can have the session fix them.
+
+Offer this only when the session has a tool that lists the other Claude sessions and one that messages them (`ListAgents` and `SendMessage`), and at least one listed session may belong to a product with findings. Otherwise skip this step without mentioning it: the user answers the findings here.
+
+1. **Commit first.** Commit this run's own fixes, so no session meets them half done.
+2. **Propose who gets what.** After the report, show one line per product with findings: the session you think is its own, and how many findings it would get. A session's name is a label and may not match the product's folder, so mark a guess as one.
+   - Only sessions on this machine: another machine works on its own clone of the brain.
+   - Only sessions that work on this brain. The list also shows those of another brain or of none, and doesn't say which: leave out one you know works elsewhere, and say where you can't tell.
+   - Leave out a session the user's instructions keep out of messaging.
+   - What stays here: a product with no open session, and the files outside the product folders, such as `BRAIN-INDEX.md`, `products/README.md` and `company/`.
+3. **Ask,** and send nothing before the answer: fix the findings here, or send them to the sessions as listed. The user can correct a pair or keep a product here.
+4. **Send one message per session,** and ask for a notice when it goes idle (`notify_when_idle`). The first line says what it is about. The message holds:
+   - the brain root as a full path, so a session of another brain notices the mistake
+   - each finding of that product, with its file, line and proposed fix, and none of another product's
+   - that the user chose to hand them over, and that the session checks each against its own history before changing it, and asks the user what it can't settle
+   - that it edits only its product's files, never a record, commits them by explicit path and doesn't push. A change in the code repo follows that repo's rules
+5. **Leave those products alone.** From then on this run edits no file of a product it handed over. Go on with the findings that stayed here.
+6. **Check the result.** Don't poll: the notices arrive by themselves. A notice says that the session is idle, not that it is done, so read its commits and the files, then re-run both checkers. Report each finding as fixed with its commit, declined with the session's reason, or still open. A message that was refused, or a session that ended or never answered, leaves its findings open: say so, and offer to fix them here.
+
 ## Output Format
 
 ```
@@ -135,6 +156,7 @@ Brain health: [Healthy / Needs Attention / Needs Repair]
 - **One run for the whole brain,** from the brain, after the product sessions have ended (*When and Where to Run It*). Leave another session's uncommitted files alone.
 - **Auto-fix mechanical issues** without asking, as *What It Changes Without Asking* lists them, and nothing more.
 - **Ask before changing content**: every other edit, a file created or removed, a link that isn't broken. Group the questions by product, each with its file, line and proposed fix.
+- **Send nothing to another session** before the user has agreed who gets what (Step 4).
 - **Never change a record:** handoffs, ADRs, the archive's finished phases.
 - **Subagents read and report.** If the audit is split among subagents, this session makes every edit, by the same rules.
 - **Never delete files** without explicit confirmation.
