@@ -247,7 +247,7 @@ A case is `tests/<script>/<case>.sh`, which builds a small brain, repo, transcri
 ## Tips
 
 - **Don't skip `/wrap-up`.** It is what makes `/resume` useful. If you keep working after it and change the code or the brain, run it again before you close the session: it writes a new handoff for that work.
-- **Run `/sync` weekly, from the brain,** once the day's product sessions have ended. One run checks every product, so it needn't run in each product's session. Run beside a session still at work, it leaves that session's files and status lines alone.
+- **Run `/sync` weekly, from the brain,** once the day's product sessions have ended. One run checks every product, so it needn't run in each product's session. Run beside a session still at work, it leaves that session's files and status lines alone, and offers to send each open session its product's findings to fix.
 - **Version the brain with git.** Every session then has a diff you can read, and with a remote the brain follows you between machines (see *Where to Put the Brain*).
 - **Use whatever viewer you like.** Obsidian's graph view, VS Code's markdown preview, or GitHub's file browser all work, because it's just markdown and relative links.
 - **Pin the entry points** in your editor: `BRAIN-INDEX.md` and the product `README.md` you're working on.
