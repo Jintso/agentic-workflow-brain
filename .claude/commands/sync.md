@@ -84,11 +84,12 @@ Compare `Execution-Plan.md` against the last three handoffs:
 **Fix:** set a step's status when its tasks and the handoffs agree. List every other discrepancy with a proposed fix, and ask.
 
 ### Specs and scope behind the plan
-Compare each spec in `features/`, `MVP-Scope.md` and `Feature-Priorities.md` with the plan, its archive and *Current Status*. A step belongs to a spec when its `**Spec:**` line links it, or when a task in the spec names the step.
+Compare each spec in `features/`, `MVP-Scope.md`, `Feature-Priorities.md` and `User-Stories.md` with the plan, its archive and *Current Status*. A step belongs to a spec when its `**Spec:**` line links it, or when a task in the spec names the step.
 - A spec's **Status:** that disagrees with its steps: `planning` though one has started, `in_progress` though all are `completed` and no task is open, `completed` though one is open?
 - A spec's task still open though its step is `completed`?
 - A milestone `MVP-Scope.md` calls the next one though it was reached, or a next one it doesn't name?
-- A priority, a backlog item or a line under the plan's *Not Scheduled* that calls finished work left?
+- A priority, a backlog item or a line under the plan's *Not Scheduled* that calls finished work left, or work that has started not started?
+- A user story called planned though its step is `completed`, or called current though what it describes was dropped?
 **Fix:** list each with its file, line and proposed fix, and the step that settles it, and ask. Before asking whether something was done or checked, read the step in the plan or its archive: the answer is often written there.
 
 ### Stale content markers
