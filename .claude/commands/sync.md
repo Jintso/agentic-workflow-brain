@@ -88,7 +88,7 @@ Compare each spec in `features/`, `MVP-Scope.md` and `Feature-Priorities.md` wit
 - A spec's **Status:** that disagrees with its steps: `planning` though one has started, `in_progress` though all are `completed` and no task is open, `completed` though one is open?
 - A spec's task still open though its step is `completed`?
 - A milestone `MVP-Scope.md` calls the next one though it was reached, or a next one it doesn't name?
-- A priority, a backlog item or a line under the plan's *Not Scheduled* that calls finished work left?
+- A priority, a backlog item or a line under the plan's *Not Scheduled* that calls finished work left, or work that has started not started?
 **Fix:** list each with its file, line and proposed fix, and the step that settles it, and ask. Before asking whether something was done or checked, read the step in the plan or its archive: the answer is often written there.
 
 ### Stale content markers

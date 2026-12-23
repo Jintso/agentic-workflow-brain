@@ -8,6 +8,12 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.1.1 — 2026-12-23
+
+### Fixed
+
+- `/wrap-up` brings an item in `Feature-Priorities.md` level when its first step starts, not only when it is done. Before, the item went on saying `not started` while the plan and the spec said `in_progress`. `/sync` looks for the same mismatch
+
 ## 3.1.0 — 2026-12-22
 
 ### Changed
