@@ -8,6 +8,12 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.1.2 — 2026-12-24
+
+### Fixed
+
+- `/add-product` opens every file of a `.claude/commands` folder that is linked into a vault of the single-product version, before it offers to replace the link. Before, it knew the old brain's commands by their names, and lines a project had added to one of them left the repo without a word. Now it names them and proposes where each goes, such as a rule in the project's `CLAUDE.md`
+
 ## 3.1.1 — 2026-12-23
 
 ### Fixed
