@@ -109,8 +109,9 @@ fi
 # a task notification or a peer's message, S is Claude starting /wrap-up with
 # the Skill tool, which flags the turn it is in, H is a handoff-NNN.md that Claude's
 # Write created, with its folder, M is Claude committing a handoff with the subject
-# /wrap-up gives it, "<slug>: handoff-NNN, <focus>", in a command or in a file that
-# holds the message, C closes a turn (turn_duration, with durationMs), R is any other.
+# /wrap-up gives it, "<slug>: handoff-NNN, <focus>", in a git commit command or in a
+# file that holds the message, not in a command that only writes that subject down,
+# C closes a turn (turn_duration, with durationMs), R is any other.
 # M flags its turn, and so does what is added to a handoff later and committed under its
 # subject. H flags its turn too, unless the turn created two handoffs in one folder:
 # /wrap-up writes one per product and one for the brain, so that is a copy, such as an
@@ -127,7 +128,7 @@ fi
 # Turns can still overlap, so the time inside them is the union of the intervals.
 records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-operation"' "$transcript" \
   | awk 'function commits(l) {  # the quotes and newlines of a call are escaped in its JSON
-           if (match(l, /"name":"Bash","input":/)) return match(l, /commit[^;|&]*(\\"|'"'"'|\\n)[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
+           if (match(l, /"name":"Bash","input":/)) return match(l, /git [^;|&]*commit -[^;|&]*(\\"|'"'"'|\\n)[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
            if (match(l, /"name":"REPL","input":/)) return index(l, "commit") && match(l, /(\\"|'"'"'|[^\\]`)[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
            return match(l, /"name":"Write","input":\{.*"content":"[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
          }

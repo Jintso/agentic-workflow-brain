@@ -8,6 +8,12 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.2.1 — 2026-12-30
+
+### Fixed
+
+- `session-times.sh` takes a shell command for a `/wrap-up`'s commit only when it runs `git commit`. Since 3.2.0, a command that only wrote such a commit's subject down after the word "commit", as a test case or a note does, counted too, and the next handoff started after a `/wrap-up` that never ran. A command that writes down the whole `git commit` line, subject included, still counts
+
 ## 3.2.0 — 2026-12-30
 
 ### Changed
