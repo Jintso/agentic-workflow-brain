@@ -93,6 +93,18 @@ Compare each spec in `features/`, `MVP-Scope.md`, `Feature-Priorities.md` and `U
 - A user story called planned though its step is `completed`, or called current though what it describes was dropped?
 **Fix:** list each with its file, line and proposed fix, and the step that settles it, and ask. Before asking whether something was done or checked, read the step in the plan or its archive: the answer is often written there.
 
+### Instructions that no longer hold
+The pages of `engineering/` and `operations/`, and the product's `README.md`, say how things work and what to do when they break. A session that changes how something works often corrects one page and leaves another. Check them from both sides:
+1. **From each change to the pages.** List what the handoffs since the last `/sync` (`git log --grep='/sync'` in the brain; at least the last five) changed in how something works: a thing added, moved, removed or switched off, a fault fixed, a rule or a permission changed. For each change, ask what it makes untrue, and search every page for that, in plain words as well as by name. An installer that now carries the settings over makes "copy your settings aside first" wrong, and that line never names the installer.
+2. **From each page to its source.** Read the pages, and check what they claim against the plan and against the code, where its repo is on this machine.
+
+Report first what someone would follow, and last a count, a version or a list that fell behind:
+- A command, a route or a recovery step that goes through something that is gone, that would undo a later change, or that leaves out a better way there is now?
+- A warning, a limit or a workaround that no longer holds?
+- A claim about what the code or a service does, such as where an alert goes, that the code doesn't bear out?
+- Something called open or planned that is done?
+**Fix:** list each with its file, line and proposed fix, and what settles it, and ask. Check the facts in the proposed wording against their source too. Where the code does something else than the page says, the code may be what is wrong: ask which of the two to change. An ADR is a record, and so is a `Plan-*.md` whose step is `completed`: report a line in that plan only when a current page sends the reader there for instructions. Name in the report the pages that weren't read.
+
 ### Stale content markers
 Search for `TODO`, `FIXME`, `HACK`, `XXX`, `[placeholder]`, `[TBD]`, `[fill in]`, and headers with nothing beneath them.
 **Fix:** list each with file and line. Offer to resolve.

@@ -22,7 +22,7 @@ Eight **Claude Code slash commands** plus a folder convention. Together they giv
 | `/status [product\|all]` | Portfolio dashboard across products, or a deep dive on one. |
 | `/plan [product] <step>` | Breaks an execution plan step into concrete tasks. |
 | `/feature [product] <name>` | Full feature lifecycle: spec, plan, implement, update brain. |
-| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, compares the plans with the handoffs, specs, scope and user stories, repairs what is mechanical and asks before changing content. |
+| `/sync` | Audits brain health, runs the link and `CLAUDE.md` path checks, compares the plans with the handoffs, specs, scope and user stories, looks for instructions that a later change made wrong, repairs what is mechanical and asks before changing content. |
 
 Commands that act on one product pick it from the argument, from the conversation so far, from the working directory when it is a product's code location, or automatically when only one exists. Otherwise they list the products and ask.
 
@@ -111,7 +111,7 @@ Claude Code treats the working directory and an attached directory differently, 
 
 Started this way, the code repo's hooks, permission rules and `CLAUDE.md` all apply, the brain's commands are available, and the environment variable brings in the brain's `CLAUDE.md`. `/resume` with no argument picks the product whose code location is the working directory.
 
-The commands find the brain on their own: every brain path is relative to the **brain root**, the directory holding `BRAIN-INDEX.md` and `products/`, wherever it is attached. `/add-product` also offers to add a short *Brain* section to the code repo, so a session finds the brain even without the environment variable. The section holds paths on your machine. If the repo is cloned anywhere the brain is not (it is public, or cloned on a server, another PC, or for an agent), the section goes into `CLAUDE.local.md`, which is added to `.gitignore`, so the paths are neither published nor pushed to the other clones. Only a private repo used on this one machine gets it in `CLAUDE.md`.
+The commands find the brain on their own: every brain path is relative to the **brain root**, the directory holding `BRAIN-INDEX.md` and `products/`, wherever it is attached. `/add-product` also offers to add a short *Brain* section to the code repo, so a session finds the brain even without the environment variable. The section holds paths on your machine. If the repo is cloned anywhere the brain is not (it is public, or cloned on a server or a PC without the brain, or for an agent), the section goes into `CLAUDE.local.md`, which is added to `.gitignore`, so the paths are neither published nor pushed to the other clones. Only a private repo whose every clone is used with this brain at the same path gets it in `CLAUDE.md`.
 
 **A repo that tracks its own work.** If a repo already keeps `TODO.md`, `HANDOFF.md` or plan files, `/add-product` asks which place leads from now on, since two lists of open work drift apart. Usually the brain takes over. When something that cannot see the brain reads the repo's record, such as an agent working in a clone on another machine, the repo keeps leading: the product folder then holds the milestone, the priorities and short handoffs that point at the repo's resume point, and `/resume`, `/wrap-up` and `/feature` defer to the repo.
 
