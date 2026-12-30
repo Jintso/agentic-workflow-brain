@@ -8,6 +8,18 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.2.0 — 2026-12-30
+
+### Changed
+
+- `/wrap-up` pushes the brain without waiting for another session's uncommitted files. A push carries commits only, so they were never at risk, and the wait kept a handoff from your other machines until that session ended. It still waits in the one case where git needs it: the push is refused, and those files block the pull that has to come first
+- `/resume` reads a session's whole record when the session ran `/wrap-up` more than once. Before, it read only the last handoff, which can hold a few minutes of work, and briefed you on that. It reads three handoffs at most
+
+### Fixed
+
+- `session-times.sh` knows a `/wrap-up` that Claude did by hand, when asked in plain words, by the commit it makes: `<slug>: handoff-NNN, <focus>`. Before, it looked for a handoff made with Claude's Write tool, while sessions write theirs with a shell command, so the next handoff counted the earlier one's time again. In a brain that isn't kept in git, such a `/wrap-up` still leaves no mark
+- `/wrap-up` and `/sync` find a phase in a list, such as "Phases 8, 10 and 11 are the current ones". Before, a search for `Phase 10` missed it, and a completed phase went on being called current
+
 ## 3.1.3 — 2026-12-30
 
 ### Fixed

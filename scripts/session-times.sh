@@ -13,14 +13,15 @@
 #             its turn began as one, typed or going on from it (below). A turn that
 #             began as new work and ended in a /wrap-up is a wrap-up of its own.
 #             A turn is a /wrap-up if its prompt is the slash command, if Claude
-#             started it with the Skill tool, or if Claude created a handoff in it:
-#             the mark every /wrap-up leaves, also one asked for in plain words or
-#             run inside another skill's turn. In the session running this shell,
-#             a running turn that a task notification or a peer's message started,
-#             not a prompt, is a /wrap-up too: a /wrap-up that waits on a run or an
-#             agent goes on in the turn the notification starts, and runs this
-#             script again before it leaves any mark. A running turn that a prompt
-#             started is new work, even straight after a /wrap-up.
+#             started it with the Skill tool, or if Claude committed or created a
+#             handoff in it: the marks a /wrap-up leaves, also one asked for in
+#             plain words or run inside another skill's turn. In the session
+#             running this shell, a running turn that a task notification or a
+#             peer's message started, not a prompt, is a /wrap-up too: a /wrap-up
+#             that waits on a run or an agent goes on in the turn the
+#             notification starts, and runs this script again before it leaves
+#             any mark. A running turn that a prompt started is new work, even
+#             straight after a /wrap-up.
 #             A transcript with no turn records starts at its first record.
 #   End       the clock now, for the session running this shell; for any other
 #             session, its transcript's last record
@@ -107,10 +108,13 @@ fi
 # 1 when its prompt is the slash command /wrap-up, and n when no prompt started it but
 # a task notification or a peer's message, S is Claude starting /wrap-up with
 # the Skill tool, which flags the turn it is in, H is a handoff-NNN.md that Claude's
-# Write created, with its folder, C closes a turn (turn_duration, with durationMs), R
-# is any other. H flags its turn too, unless the turn created two handoffs in one
-# folder: /wrap-up writes one per product and one for the brain, so that is a copy,
-# such as an import's. A handoff written by a shell command (cat >) leaves no H. Left
+# Write created, with its folder, M is Claude committing a handoff with the subject
+# /wrap-up gives it, "<slug>: handoff-NNN, <focus>", in a command or in a file that
+# holds the message, C closes a turn (turn_duration, with durationMs), R is any other.
+# M flags its turn, and so does what is added to a handoff later and committed under its
+# subject. H flags its turn too, unless the turn created two handoffs in one folder:
+# /wrap-up writes one per product and one for the brain, so that is a copy, such as an
+# import's. A handoff written by a shell command (cat >) leaves no H, only its commit. Left
 # out are the file-history snapshots, as for End, and the queue-operations a prompt
 # writes as it is queued: for a headless prompt that is just before its own turn
 # starts. A compaction's summary is an R: it copies the turnOrigin, turnIndex and
@@ -122,7 +126,12 @@ fi
 # (claude -p) writes no closing records, and an interrupted turn may have none.
 # Turns can still overlap, so the time inside them is the union of the intervals.
 records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-operation"' "$transcript" \
-  | awk 'match($0, /"timestamp":"[^"]*"/) {
+  | awk 'function commits(l) {  # the quotes and newlines of a call are escaped in its JSON
+           if (match(l, /"name":"Bash","input":/)) return match(l, /commit[^;|&]*(\\"|'"'"'|\\n)[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
+           if (match(l, /"name":"REPL","input":/)) return index(l, "commit") && match(l, /(\\"|'"'"'|[^\\]`)[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
+           return match(l, /"name":"Write","input":\{.*"content":"[a-z0-9][a-z0-9._-]*: handoff-[0-9]+,/)
+         }
+         match($0, /"timestamp":"[^"]*"/) {
            t = substr($0, RSTART + 13, RLENGTH - 14); k = "R"; v = "-"; w = 0
            if (index($0, "\"subtype\":\"turn_duration\"")) {
              k = "C"; v = match($0, /"durationMs":[0-9]+/) ? substr($0, RSTART + 13, RLENGTH - 13) : 0
@@ -132,6 +141,8 @@ records=$(grep -v -e '^{"type":"file-history-snapshot"' -e '^{"type":"queue-oper
              else if (match($0, /"turnOrigin":"(task_notification|peer)"/)) w = "n"
            } else if (match($0, /"name":"Skill","input":\{"skill":"([^"]*:)?wrap-up"/)) {
              k = "S"
+           } else if (index($0, "\"type\":\"tool_use\"") && index($0, ": handoff-") && commits($0)) {
+             k = "M"
            } else if (match($0, /"toolUseResult":\{"type":"create","filePath":"[^"]*\/handoffs\/handoff-[0-9]+\.md"/)) {
              k = "H"; v = substr($0, RSTART, RLENGTH); sub(/^.*"filePath":"/, "", v)
              sub(/\/handoff-[0-9]+\.md"$/, "", v); gsub(/[[:space:]]/, "_", v)
@@ -165,6 +176,7 @@ if [ -n "$records" ]; then
                            start = first[$2]; wr = fw[$2]; wn = fn[$2]; wo = fo[$2]; tk = $2 }
                     cur = $2; open = 1 }
         $1 == "S" { if (open) { wr = 1; if (wn) wo = 0; if (cur != "-") { fw[cur] = 1; fo[cur] = wo } } }
+        $1 == "M" { if (open) { wr = 1; if (cur != "-") fw[cur] = 1 } }
         $1 == "H" { if (open) { if (++hn[tk, $2] == 1) hk[tk] = 1; else hx[tk] = 1 } }
         $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; wo = 0; tk = ""; emit($4 - $2 / 1000, $4, "") }
                     open = 0 }
