@@ -255,8 +255,8 @@ If the answer to question 9 is that the document leads, it stays the requirement
 
    | File | Use it when | Effect |
    |------|-------------|--------|
-   | `CLAUDE.local.md`, listed in the repo's `.gitignore` | Any clone lives where this brain is not: the repository is public; someone works in it without this brain; it is cloned on a server, another PC, or for an agent | Stays in this clone. Nothing is published, and other clones see nothing |
-   | `CLAUDE.md` | The repository is private, and every clone of it is used with this brain at the same path, typically one user on one machine | Committed with the repo. Loads in every clone |
+   | `CLAUDE.local.md`, listed in the repo's `.gitignore` | Any clone lives where this brain is not: the repository is public; someone works in it without this brain; it is cloned on a server or a PC without the brain, or for an agent | Stays in this clone. Nothing is published, and other clones see nothing |
+   | `CLAUDE.md` | The repository is private, and every clone of it is used with this brain at the same path: one user, on one machine or on several that each have the brain there | Committed with the repo. Loads in every clone |
 
    Claude Code loads both files from the working directory. Recommend one and say why, naming the clones you found. If you do not know whether the repository is public or where else it is cloned, ask.
 
