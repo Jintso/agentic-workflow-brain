@@ -8,6 +8,12 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.1.3 — 2026-12-30
+
+### Fixed
+
+- `session-times.sh` counts each `/wrap-up` for itself when two turns in a row bring new work and each ends in one. Before, it took the two for one wrap-up run again, and during the second it counted from the work before the first: 36 h 01 min instead of 5 min in the case reported. It happens when Claude starts `/wrap-up` with the Skill tool at the end of a turn, which another session's message can start too, such as the findings `/sync` hands over since 3.1.0. A `/wrap-up` typed again, or one that goes on after waiting on an agent or a run, is still the same wrap-up. Handoffs written before keep the times they have
+
 ## 3.1.2 — 2026-12-24
 
 ### Fixed
