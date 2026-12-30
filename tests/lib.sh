@@ -50,6 +50,12 @@ repo() {
 #   clear         the /clear that opens a transcript: a user record with no turnOrigin
 #   skill-wrap-up Claude starting /wrap-up itself, with the Skill tool, inside a turn
 #   handoff <path> the result of Claude's Write creating the file <path>
+#   commit <subject> Claude committing with Bash, git commit -q -m "<subject>"
+#   commit-heredoc <subject> the same, the message in a heredoc
+#   message-file <subject> Claude writing a commit's message to a file, for git commit -F
+#   edit <text>   Claude's Edit, whose new text is <text>
+#   doc <text>    Claude writing a document with a Bash heredoc, a line of it <text>
+#   log <subject> Claude's git log --oneline, whose output shows <subject>
 #   reply         an assistant message
 #   close <ms>    the turn_duration record that closes a turn, durationMs <ms>
 #   queued        a queue-operation, written as a prompt is queued
@@ -68,6 +74,12 @@ rec() {
     compact)    printf '{"type":"user","isVisibleInTranscriptOnly":true,"isCompactSummary":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     skill-wrap-up) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"wrap-up"},"caller":{"type":"direct"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     handoff)    printf '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":"File created successfully at: %s"}]},"timestamp":"%s","toolUseResult":{"type":"create","filePath":"%s","content":"> Part of [Handoffs](README.md)","structuredPatch":[],"originalFile":null},"sessionId":"s1"}\n' "$3" "$t" "$3" ;;
+    commit)     printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"git add a.md && git commit -q -m \\"%s\\" -- a.md"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
+    commit-heredoc) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"git commit -q -F - <<'"'EOF'"'\\n%s\\n\\nBody.\\nEOF"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
+    message-file) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t5","name":"Write","input":{"file_path":"/tmp/msg.txt","content":"%s\\n\\nBody."}}]},"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
+    edit)       printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t6","name":"Edit","input":{"file_path":"/brain/a.md","old_string":"a","new_string":"%s"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
+    doc)        printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t7","name":"Bash","input":{"command":"cat > a.md <<'"'EOF'"'\\n%s\\nEOF"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
+    log)        printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t4","name":"Bash","input":{"command":"git log --oneline -1"}}]},"timestamp":"%s","sessionId":"s1"}\n{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t4","content":"1234567 %s"}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" "$3" "$t" ;;
     clear)      printf '{"type":"user","message":{"role":"user","content":"<command-name>/clear</command-name>\\n<command-message>clear</command-message>"},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     reply)      printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Done."}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     close)      printf '{"type":"system","subtype":"turn_duration","durationMs":%s,"timestamp":"%s","sessionId":"s1"}\n' "$3" "$t" ;;
