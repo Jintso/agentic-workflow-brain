@@ -44,6 +44,7 @@ repo() {
 #   prompt-old    a prompt from before turnPosition: turnOrigin only
 #   wrap-up <n>   the slash command /wrap-up, typed as the prompt that starts turn <n>
 #   notification <n> a task notification that starts turn <n>, no prompt
+#   peer <n>      another session's message that starts turn <n>, no prompt
 #   compact <n>   a compaction's summary, written in a later turn: it copies turn
 #                 <n>'s turnOrigin and turnIndex, and <time> is turn <n>'s start
 #   clear         the /clear that opens a transcript: a user record with no turnOrigin
@@ -63,6 +64,7 @@ rec() {
     prompt-old) printf '{"type":"user","message":{"role":"user","content":"Go on."},"timestamp":"%s","turnOrigin":"human","sessionId":"s1"}\n' "$t" ;;
     wrap-up)    printf '{"type":"user","message":{"role":"user","content":"<command-message>wrap-up</command-message>\\n<command-name>/wrap-up</command-name>"},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     notification) printf '{"type":"user","message":{"role":"user","content":"<task-notification>\\n<task-id>b1</task-id>\\n<status>completed</status>\\n</task-notification>"},"timestamp":"%s","turnOrigin":"task_notification","turnPosition":{"promptIndex":1,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" ;;
+    peer)       printf '{"type":"user","message":{"role":"user","content":"<cross-session-message from=\\"s2\\">Please look at this.</cross-session-message>"},"timestamp":"%s","turnOrigin":"peer","turnPosition":{"promptIndex":1,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" ;;
     compact)    printf '{"type":"user","isVisibleInTranscriptOnly":true,"isCompactSummary":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."},"timestamp":"%s","turnOrigin":"human","turnPosition":{"promptIndex":%s,"turnIndex":%s},"sessionId":"s1"}\n' "$t" "$3" "$3" ;;
     skill-wrap-up) printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Skill","input":{"skill":"wrap-up"},"caller":{"type":"direct"}}]},"timestamp":"%s","sessionId":"s1"}\n' "$t" ;;
     handoff)    printf '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":"File created successfully at: %s"}]},"timestamp":"%s","toolUseResult":{"type":"create","filePath":"%s","content":"> Part of [Handoffs](README.md)","structuredPatch":[],"originalFile":null},"sessionId":"s1"}\n' "$3" "$t" "$3" ;;

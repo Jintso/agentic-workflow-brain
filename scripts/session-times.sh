@@ -9,7 +9,9 @@
 #             /clear opens a transcript that may sit for days before its first prompt.
 #             After an earlier /wrap-up in the same session, the first turn after it:
 #             a second /wrap-up writes a new handoff, and the turns before belong to
-#             the first. A /wrap-up run again straight after one is the same wrap-up.
+#             the first. A /wrap-up run again straight after one is the same wrap-up:
+#             its turn began as one, typed or going on from it (below). A turn that
+#             began as new work and ended in a /wrap-up is a wrap-up of its own.
 #             A turn is a /wrap-up if its prompt is the slash command, if Claude
 #             started it with the Skill tool, or if Claude created a handoff in it:
 #             the mark every /wrap-up leaves, also one asked for in plain words or
@@ -144,33 +146,38 @@ since=""
 idle=""
 if [ -n "$records" ]; then
   # One line per turn: its start, its end, its /wrap-up flag, and "running" for a last
-  # turn with no closing record, sorted by start. In the session running this shell,
+  # turn with no closing record, sorted by start. The flag is 0 for no /wrap-up, 1 for
+  # new work that ended in one, and 2 for a turn that is only a /wrap-up: it began with
+  # the slash command, or a task notification or a peer's message started it and Claude
+  # did not start a /wrap-up of its own there with the Skill tool. A /wrap-up queued
+  # into a turn at work leaves it at 1. In the session running this shell,
   # the running turn is the one running this script. When a task notification or a
   # peer's message started it, it is a /wrap-up that went on after waiting on a run or
   # an agent, so it is flagged. In another session's transcript the last turn is only
   # the last, and can be new work: it keeps its own marks.
   intervals=$(paste <(cut -f1-3 <<<"$records") <(cut -f4 <<<"$records" | "$DATE" -f - +%s.%3N) \
     | awk -v end="$end_s" -v own="$own" '
-        function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, wr || (hk[tk] && !hx[tk]), tag }
+        function emit(s, e, tag) { printf "%.3f %.3f %d%s\n", s, e, (wr || (hk[tk] && !hx[tk])) ? 1 + wo : 0, tag }
         $1 == "O" { if (open && ($2 == "-" || $2 != cur)) { emit(start, last, ""); open = 0 }
-                    if ($2 == "-") { start = $4; wr = ($3 == 1); wn = ($3 == "n"); tk = "r" NR }
-                    else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0; fn[$2] = ($3 == "n") }
+                    if ($2 == "-") { start = $4; wr = ($3 == 1); wn = ($3 == "n"); wo = (wr || wn); tk = "r" NR }
+                    else { if (!($2 in first)) { first[$2] = $4; fw[$2] = 0; fn[$2] = ($3 == "n"); fo[$2] = ($3 == 1 || $3 == "n") }
                            if ($3 == 1) fw[$2] = 1
-                           start = first[$2]; wr = fw[$2]; wn = fn[$2]; tk = $2 }
+                           start = first[$2]; wr = fw[$2]; wn = fn[$2]; wo = fo[$2]; tk = $2 }
                     cur = $2; open = 1 }
-        $1 == "S" { if (open) { wr = 1; if (cur != "-") fw[cur] = 1 } }
+        $1 == "S" { if (open) { wr = 1; if (wn) wo = 0; if (cur != "-") { fw[cur] = 1; fo[cur] = wo } } }
         $1 == "H" { if (open) { if (++hn[tk, $2] == 1) hk[tk] = 1; else hx[tk] = 1 } }
-        $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; tk = ""; emit($4 - $2 / 1000, $4, "") }
+        $1 == "C" { if (open) emit(start, $4, ""); else { wr = 0; wo = 0; tk = ""; emit($4 - $2 / 1000, $4, "") }
                     open = 0 }
                   { if ($4 > last) last = $4 }
         END       { if (open) { if (own && wn) wr = 1; emit(start, end, " running") } }' | sort -n)
   # The window: from the first turn after the /wrap-up before this one, and the end of
-  # that /wrap-up, or "-". Walking back from the last turn, first over the /wrap-up
-  # turns at the end (this run, and any run again straight before it), then over the
+  # that /wrap-up, or "-". Walking back from the last turn, first over the /wrap-up at
+  # the end: this run, and each turn before it that the later one only ran again. A
+  # turn of new work that ended in a /wrap-up is the first of its own. Then over the
   # work since the /wrap-up before.
   read -r window_s since_s < <(awk 'NF { n++; s[n] = $1; e[n] = $2; w[n] = $3 }
       END { if (!n) exit
-            i = n; while (i >= 1 && w[i]) i--
+            i = n; while (i >= 1 && w[i]) if (w[i--] == 1) break
             while (i >= 1 && !w[i]) i--
             printf "%.3f %s\n", s[i + 1], (i ? sprintf("%.3f", e[i]) : "-") }' <<<"$intervals")
   if [ -n "${window_s:-}" ]; then
