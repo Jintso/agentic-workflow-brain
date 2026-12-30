@@ -8,6 +8,20 @@ Versions are `major.minor.patch`:
 - **minor:** a command gains behaviour, or a template or a rule in `templates/CLAUDE.md` changes
 - **patch:** a fix that asks nothing of you
 
+## 3.3.0 — 2026-12-30
+
+### Changed
+
+- `/sync` looks for instructions that no longer hold, in the pages of `engineering/` and `operations/` and in each product's `README.md`. It lists what the latest handoffs changed in how things work, and searches the pages for what each change made untrue: a way back that names a script that is gone, a limit that was lifted, a warning about a fault that is fixed. Such a page seldom names the change, so reading it alone doesn't show that it is wrong. It then checks what the pages claim against the code. Before, Step 3 named only the plan, the specs, the scope, the priorities and the stories. It reports first what someone would follow, and names the pages it didn't read. As with all content, it asks before changing anything
+
+### Fixed
+
+- `templates/CLAUDE.md`, the README and `/add-product` give one rule for the *Brain* section of a code repo. It goes in `CLAUDE.md` when the repo is private and every clone of it is used with the brain at the same path, on one machine or on several, and in `CLAUDE.local.md` when a clone lives where the brain isn't. Before, the first two allowed `CLAUDE.md` only for a repo used on one machine, though a brain cloned to the same path everywhere makes the section right on each
+
+### Upgrade
+
+- One sentence under *Code Location* in `templates/CLAUDE.md` changed. The installer merges it into your brain's `CLAUDE.md`. If a repo's *Brain* section went to `CLAUDE.local.md` only because you use two machines, it can stay there
+
 ## 3.2.1 — 2026-12-30
 
 ### Fixed
