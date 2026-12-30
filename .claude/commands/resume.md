@@ -28,7 +28,7 @@ Read `BRAIN-INDEX.md` and `products/README.md`, then apply the Product Resolutio
 
 Call the chosen folder `products/<slug>/` below.
 
-**The brain itself.** When the user picks the brain, read the highest-numbered file in `company/handoffs/`, the record of the last session that changed the brain rather than a product. Skip Steps 2 and 3: brief from that handoff, with what it did, its open questions and its *Next Session Recommendations*, and no progress bars, since the brain has no plan. Then go to Step 4. If `company/handoffs/` doesn't exist, say that no session has recorded brain-level work yet, and list the products.
+**The brain itself.** When the user picks the brain, read the highest-numbered file in `company/handoffs/`, the record of the last session that changed the brain rather than a product, and those it follows from the same session, as in Step 2. Skip Steps 2 and 3: brief from that handoff, with what it did, its open questions and its *Next Session Recommendations*, and no progress bars, since the brain has no plan. Then go to Step 4. If `company/handoffs/` doesn't exist, say that no session has recorded brain-level work yet, and list the products.
 
 ## Step 2: Load Context
 
@@ -36,7 +36,7 @@ Read in this order. If a file is missing, say so and continue.
 
 1. `products/<slug>/README.md` — overview, code location, current status
 2. `products/<slug>/Execution-Plan.md` — roadmap with phase and step statuses
-3. The highest-numbered file in `products/<slug>/handoffs/`. If none exists, this is the first session for this product.
+3. The highest-numbered file in `products/<slug>/handoffs/`. If none exists, this is the first session for this product. When it says that it follows a handoff "written earlier in this session", read that one too, and so on back to the session's first, three files at most: a session that ran `/wrap-up` more than once split its record, and its last handoff may hold a few minutes of it.
 
 **Pull the code.** The product's code may have been pushed from another machine as well. For each code location in the README's `**Code:**` that is a git repository on this machine, note `git -C <repo> rev-parse HEAD`, then run `git -C <repo> pull --ff-only`, as Step 0 does for the brain. Pull only this product's repos, never another product's, and none that the README's `**Code pull:**` line marks `skip`. Put one line per repo in the briefing:
 
@@ -56,7 +56,7 @@ Present a clear, scannable briefing:
 
 ### Product: [Name]
 
-**Last Session:** [Summarise the latest handoff: what was done, when, key decisions.]
+**Last Session:** [Summarise the latest handoff, with those it follows from the same session as one: what was done, when, key decisions.]
 If no handoff exists: "This is the first working session for this product."
 
 **Progress:**
